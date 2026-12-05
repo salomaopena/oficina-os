@@ -35,4 +35,8 @@
             <i class="fa-solid fa-right-to-bracket me-1"></i> Entrar
         </button>
     </form>
+
+    <div class="text-center mt-3">
+        <a href="{{ route('password.request') }}">Esqueci minha senha</a>
+    </div>
 </x-layout-visitante>

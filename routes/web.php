@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Auth\EsqueciSenhaController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrdemServicoController;
 use Illuminate\Support\Facades\Route;
@@ -9,6 +11,19 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->controller(LoginController::class)->group(function () {
     Route::get('/login', 'create')->name('login');
     Route::post('/login', 'store')->name('login.store');
+});
+
+Route::middleware('guest')->group(function () {
+    Route::controller(EsqueciSenhaController::class)->group(function () {
+        Route::get('/esqueci-senha', 'create')->name('password.request');
+        Route::post('/esqueci-senha', 'store')->middleware('throttle:6,1')->name('password.email');
+    });
+
+    Route::controller(RedefinirSenhaController::class)->group(function () {
+        // O nome "password.reset" é o que o Laravel usa para montar o link do e-mail.
+        Route::get('/redefinir-senha/{token}', 'create')->name('password.reset');
+        Route::post('/redefinir-senha', 'store')->name('password.update');
+    });
 });
 
 // Só para quem entrou
