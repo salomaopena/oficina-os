@@ -13,6 +13,6 @@ Route::controller(OrdemServicoController::class)
     ->name('ordens.')
     ->group(function () {
         Route::get('/', 'index')->name('index');
-        Route::get('/{numero}', 'show')->whereNumber('numero')->name('show');
-        Route::post('/{numero}/concluir', 'concluir')->whereNumber('numero')->name('concluir');
+        Route::get('/{ordem}', 'show')->whereNumber('ordem')->name('show');
+        Route::post('/{ordem}/concluir', 'concluir')->whereNumber('ordem')->name('concluir');
     });

@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -10,16 +9,20 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Mesma semente, mesmos dados "aleatórios" em todo computador.
+        fake()->seed(2026);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // A ordem importa: cada seeder usa o que o anterior criou.
+        $this->call([
+            PerfilSeeder::class,
+            CatalogoSeeder::class,
+            UsuarioSeeder::class,
         ]);
+
+        if (! app()->isProduction()) {
+            $this->call(DemonstracaoSeeder::class);
+        }
     }
 }
