@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrdemServicoController;
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 // Só para quem NÃO entrou
@@ -33,6 +34,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
 
     Route::view('/sobre', 'sobre')->name('sobre');
+
+    Route::get('/usuarios', [UsuarioController::class, 'index'])
+        ->middleware('perfil:ADMIN')
+        ->name('usuarios.index');
 
     Route::controller(OrdemServicoController::class)
         ->prefix('ordens')

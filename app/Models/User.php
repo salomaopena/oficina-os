@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CodigoPerfil;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 
 #[Fillable(['name', 'email', 'password', 'telefone', 'endereco', 'avatar', 'ativo'])]
 #[Hidden(['password', 'remember_token'])]
@@ -52,13 +54,20 @@ class User extends Authenticatable
         return $this->hasOne(Mecanico::class);
     }
 
-    /** O usuário tem este perfil em vigor hoje? */
-    public function temPerfil(string $codigo): bool
+    /** Códigos dos perfis em vigor hoje. O once() consulta o banco uma vez só. */
+    public function codigosDePerfil(): Collection
     {
-        return $this->perfis()
-            ->where('codigo', $codigo)
+        return once(fn () => $this->perfis()
             ->wherePivot('inicio', '<=', today())
             ->where(fn ($q) => $q->whereNull('perfil_user.fim')->orWhere('perfil_user.fim', '>=', today()))
-            ->exists();
+            ->pluck('codigo'));
+    }
+
+    /** O usuário tem ao menos um destes perfis? */
+    public function temPerfil(CodigoPerfil ...$perfis): bool
+    {
+        return $this->codigosDePerfil()
+            ->intersect(array_column($perfis, 'value'))
+            ->isNotEmpty();
     }
 }

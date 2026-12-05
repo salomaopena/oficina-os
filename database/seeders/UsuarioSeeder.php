@@ -16,6 +16,9 @@ class UsuarioSeeder extends Seeder
         $admin = User::factory()->create(['name' => 'Administrador', 'email' => 'admin@oficina.test']);
         $this->atribuir($admin, 'ADMIN');
 
+        $atendente = User::factory()->create(['name' => 'Carla Atendente', 'email' => 'atendente@oficina.test']);
+        $this->atribuir($atendente, 'ATENDENTE');
+
         // O mecânico também é cliente da oficina: um usuário, dois perfis.
         $mecanico = User::factory()->create(['name' => 'João Mecânico', 'email' => 'mecanico@oficina.test']);
         $this->atribuir($mecanico, 'MECANICO', 'CLIENTE');
