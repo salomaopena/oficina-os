@@ -1,8 +1,14 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrdemServicoController;
 use Illuminate\Support\Facades\Route;
+
+Route::controller(LoginController::class)->group(function () {
+    Route::get('/login', 'create')->name('login');
+    Route::post('/login', 'store')->name('login.store');
+});
 
 Route::get('/', DashboardController::class)->name('dashboard');
 
