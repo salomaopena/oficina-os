@@ -5,17 +5,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $titulo }} - {{ config('app.name') }}</title>
+    @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
-<body>
+<body class="bg-light">
     @include('partials.menu')
 
-    <main>
-        <h1>{{ $titulo }}</h1>
+    <main class="container py-4">
+        <h1 class="h3 mb-4">{{ $titulo }}</h1>
 
         {{ $slot }}
     </main>
 
-    <footer>
+    <footer class="container text-body-secondary border-top py-3">
         <small>{{ config('app.name') }} &copy; {{ date('Y') }}</small>
     </footer>
 </body>

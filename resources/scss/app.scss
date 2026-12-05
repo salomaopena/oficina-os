@@ -1,0 +1,7 @@
+// 1. Primeiro as nossas variáveis...
+$primary: #1e3a5f;
+$warning: #f28c28;
+$border-radius: .5rem;
+
+// 2. ...depois o Bootstrap, que passa a usar os nossos valores.
+@import 'bootstrap/scss/bootstrap';

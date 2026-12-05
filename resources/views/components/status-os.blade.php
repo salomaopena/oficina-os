@@ -1,13 +1,13 @@
 @props(['status'])
 
 @php
-    $rotulo = match ($status) {
-        'pendente' => 'Pendente',
-        'em_andamento' => 'Em andamento',
-        'concluido' => 'Concluída',
-        'cancelado' => 'Cancelada',
-        default => 'Desconhecido',
+    [$rotulo, $cor] = match ($status) {
+        'pendente' => ['Pendente', 'text-bg-warning'],
+        'em_andamento' => ['Em andamento', 'text-bg-primary'],
+        'concluido' => ['Concluída', 'text-bg-success'],
+        'cancelado' => ['Cancelada', 'text-bg-danger'],
+        default => ['Desconhecido', 'text-bg-secondary'],
     };
 @endphp
 
-<strong {{ $attributes }}>{{ $rotulo }}</strong>
+<span {{ $attributes->class(['badge', $cor]) }}>{{ $rotulo }}</span>

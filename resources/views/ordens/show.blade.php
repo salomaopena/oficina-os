@@ -1,10 +1,26 @@
 @use('Illuminate\Support\Number')
 
 <x-layout :titulo="'OS ' . $ordem['numero']">
-    <p>Cliente: {{ $ordem['cliente'] }}</p>
-    <p>Veículo: {{ $ordem['veiculo'] }} - {{ $ordem['placa'] }}</p>
-    <p>Mecânico: {{ $ordem['mecanico'] }}</p>
-    <p>Status: <x-status-os :status="$ordem['status']" /></p>
-    <p>Total: {{ Number::currency($ordem['total'], in: 'BRL', locale: 'pt_BR') }}</p>
-    <a href="{{ route('ordens.index') }}">Voltar à lista</a>
+    <div class="card mb-3">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Cliente</dt>
+                <dd class="col-sm-9">{{ $ordem['cliente'] }}</dd>
+
+                <dt class="col-sm-3">Veículo</dt>
+                <dd class="col-sm-9">{{ $ordem['veiculo'] }} - {{ $ordem['placa'] }}</dd>
+
+                <dt class="col-sm-3">Mecânico</dt>
+                <dd class="col-sm-9">{{ $ordem['mecanico'] }}</dd>
+
+                <dt class="col-sm-3">Status</dt>
+                <dd class="col-sm-9"><x-status-os :status="$ordem['status']" /></dd>
+
+                <dt class="col-sm-3">Total</dt>
+                <dd class="col-sm-9 mb-0">{{ Number::currency($ordem['total'], in: 'BRL', locale: 'pt_BR') }}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <a href="{{ route('ordens.index') }}" class="btn btn-outline-secondary">Voltar à lista</a>
 </x-layout>
