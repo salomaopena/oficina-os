@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\CodigoPerfil;
+use App\Models\OrdemServico;
+use App\Models\User;
+
+class OrdemServicoPolicy
+{
+    /** Todo usuário com perfil vê a lista (filtrada pelo que é dele). */
+    public function viewAny(User $user): bool
+    {
+        return $user->codigosDePerfil()->isNotEmpty();
+    }
+
+    public function view(User $user, OrdemServico $ordem): bool
+    {
+        return $user->ehDaEquipe()
+            || $this->ehOMecanicoDa($user, $ordem)
+            || $this->ehOClienteDa($user, $ordem);
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->ehDaEquipe();
+    }
+
+    /** Muda o status: o administrador ou o mecânico responsável. */
+    public function concluir(User $user, OrdemServico $ordem): bool
+    {
+        return $user->temPerfil(CodigoPerfil::Admin)
+            || $this->ehOMecanicoDa($user, $ordem);
+    }
+
+    private function ehOMecanicoDa(User $user, OrdemServico $ordem): bool
+    {
+        return $user->temPerfil(CodigoPerfil::Mecanico)
+            && $user->mecanico?->id === $ordem->mecanico_id;
+    }
+
+    private function ehOClienteDa(User $user, OrdemServico $ordem): bool
+    {
+        return $user->temPerfil(CodigoPerfil::Cliente)
+            && $user->cliente?->id === $ordem->cliente_id;
+    }
+}

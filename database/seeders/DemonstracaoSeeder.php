@@ -8,6 +8,7 @@ use App\Models\Mecanico;
 use App\Models\OrdemServico;
 use App\Models\Perfil;
 use App\Models\Servico;
+use App\Models\User;
 use App\Models\Veiculo;
 use Illuminate\Database\Seeder;
 
@@ -39,10 +40,21 @@ class DemonstracaoSeeder extends Seeder
 
         $servicos = Servico::all()->all();
 
+        // As contas de teste precisam ter o que ver.
+        $joao = User::firstWhere('email', 'mecanico@oficina.test')->mecanico;
+        $maria = User::firstWhere('email', 'cliente@oficina.test')->cliente;
+        $veiculoDaMaria = $maria->veiculos()->value('id');
+
         foreach (range(1, 20) as $i) {
-            $ordem = OrdemServico::factory()->create([
-                'veiculo_id' => fake()->randomElement(Veiculo::pluck('id')->all()),
-            ]);
+            $dados = ['veiculo_id' => fake()->randomElement(Veiculo::pluck('id')->all())];
+
+            if ($i <= 4) {
+                $dados['mecanico_id'] = $joao->id;
+            } elseif ($i <= 6) {
+                $dados['veiculo_id'] = $veiculoDaMaria;
+            }
+
+            $ordem = OrdemServico::factory()->create($dados);
 
             foreach (fake()->randomElements($servicos, fake()->numberBetween(1, 3)) as $servico) {
                 $ordem->itens()->create([

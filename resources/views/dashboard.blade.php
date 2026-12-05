@@ -11,10 +11,12 @@
         <div class="col-sm-6 col-xl-3">
             <x-card-indicador titulo="Em andamento" :valor="$emAndamento" icone="fa-wrench" />
         </div>
-        <div class="col-sm-6 col-xl-3">
-            <x-card-indicador titulo="Faturamento"
-                              :valor="Number::currency($faturamento, in: 'BRL', locale: 'pt_BR')"
-                              icone="fa-sack-dollar" cor="success" />
-        </div>
+        @can('ver-faturamento')
+            <div class="col-sm-6 col-xl-3">
+                <x-card-indicador titulo="Faturamento"
+                                  :valor="Number::currency($faturamento, in: 'BRL', locale: 'pt_BR')"
+                                  icone="fa-sack-dollar" cor="success" />
+            </div>
+        @endcan
     </div>
 </x-layout>

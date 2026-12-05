@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\CodigoPerfil;
 use App\Enums\StatusOs;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,6 +53,28 @@ class OrdemServico extends Model
     public function historico(): HasMany
     {
         return $this->hasMany(HistoricoStatus::class);
+    }
+
+    /** A mesma regra da Policy, aplicada em listas: cada um vê o que é seu. */
+    #[Scope]
+    protected function visivelPara(Builder $query, User $user): void
+    {
+        if ($user->ehDaEquipe()) {
+            return;
+        }
+
+        $query->where(function (Builder $q) use ($user) {
+            // Sem nenhum perfil que se aplique, não aparece nada.
+            $q->whereRaw('1 = 0');
+
+            if ($user->temPerfil(CodigoPerfil::Mecanico) && $user->mecanico) {
+                $q->orWhere('mecanico_id', $user->mecanico->id);
+            }
+
+            if ($user->temPerfil(CodigoPerfil::Cliente) && $user->cliente) {
+                $q->orWhere('cliente_id', $user->cliente->id);
+            }
+        });
     }
 
     /** O total nunca é digitado: é sempre a soma dos itens. */

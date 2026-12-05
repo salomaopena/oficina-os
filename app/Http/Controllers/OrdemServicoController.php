@@ -5,13 +5,18 @@ namespace App\Http\Controllers;
 use App\Enums\StatusOs;
 use App\Models\OrdemServico;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class OrdemServicoController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $ordens = OrdemServico::with(['cliente.user', 'veiculo.modelo.marca'])
+        Gate::authorize('viewAny', OrdemServico::class);
+
+        $ordens = OrdemServico::visivelPara($request->user())
+            ->with(['cliente.user', 'veiculo.modelo.marca'])
             ->latest('data_entrada')
             ->latest('id')
             ->get();
@@ -21,6 +26,8 @@ class OrdemServicoController extends Controller
 
     public function show(OrdemServico $ordem): View
     {
+        Gate::authorize('view', $ordem);
+
         $ordem->load(['cliente.user', 'veiculo.modelo.marca', 'mecanico.user', 'itens.servico']);
 
         return view('ordens.show', compact('ordem'));
@@ -28,6 +35,8 @@ class OrdemServicoController extends Controller
 
     public function concluir(OrdemServico $ordem): RedirectResponse
     {
+        Gate::authorize('concluir', $ordem);
+
         if ($ordem->status === StatusOs::Concluida) {
             return back()->with('erro', "A OS {$ordem->id} já está concluída.");
         }

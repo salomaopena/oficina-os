@@ -70,4 +70,10 @@ class User extends Authenticatable
             ->intersect(array_column($perfis, 'value'))
             ->isNotEmpty();
     }
+
+    /** Administradores e atendentes enxergam a oficina inteira. */
+    public function ehDaEquipe(): bool
+    {
+        return $this->temPerfil(CodigoPerfil::Admin, CodigoPerfil::Atendente);
+    }
 }
