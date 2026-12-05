@@ -1,15 +1,10 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <title>OS {{ $ordem['numero'] }} - {{ config('app.name') }}</title>
-</head>
-<body>
-    <h1>OS {{ $ordem['numero'] }}</h1>
+@use('Illuminate\Support\Number')
+
+<x-layout :titulo="'OS ' . $ordem['numero']">
     <p>Cliente: {{ $ordem['cliente'] }}</p>
     <p>Veículo: {{ $ordem['veiculo'] }} - {{ $ordem['placa'] }}</p>
     <p>Mecânico: {{ $ordem['mecanico'] }}</p>
-    <p>Total: R$ {{ number_format($ordem['total'], 2, ',', '.') }}</p>
+    <p>Status: <x-status-os :status="$ordem['status']" /></p>
+    <p>Total: {{ Number::currency($ordem['total'], in: 'BRL', locale: 'pt_BR') }}</p>
     <a href="{{ route('ordens.index') }}">Voltar à lista</a>
-</body>
-</html>
+</x-layout>

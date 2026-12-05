@@ -1,17 +1,10 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <title>Dashboard - {{ config('app.name') }}</title>
-</head>
-<body>
-    <h1>Dashboard</h1>
+@use('Illuminate\Support\Number')
+
+<x-layout titulo="Dashboard">
     <ul>
         <li>Ordens de serviço: {{ $totalOrdens }}</li>
         <li>Pendentes: {{ $pendentes }}</li>
         <li>Em andamento: {{ $emAndamento }}</li>
-        <li>Faturamento: R$ {{ number_format($faturamento, 2, ',', '.') }}</li>
+        <li>Faturamento: {{ Number::currency($faturamento, in: 'BRL', locale: 'pt_BR') }}</li>
     </ul>
-    <a href="{{ route('ordens.index') }}">Ver ordens de serviço</a>
-</body>
-</html>
+</x-layout>
