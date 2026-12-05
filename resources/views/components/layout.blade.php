@@ -8,16 +8,22 @@
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
 <body class="bg-light">
-    @include('partials.menu')
+    <div class="d-flex min-vh-100">
+        @include('partials.sidebar')
 
-    <main class="container py-4">
-        <h1 class="h3 mb-4">{{ $titulo }}</h1>
+        <div class="d-flex flex-column flex-grow-1 min-w-0">
+            @include('partials.topbar')
 
-        {{ $slot }}
-    </main>
+            <main class="container-fluid flex-grow-1 p-4">
+                <h1 class="h3 mb-4">{{ $titulo }}</h1>
 
-    <footer class="container text-body-secondary border-top py-3">
-        <small>{{ config('app.name') }} &copy; {{ date('Y') }}</small>
-    </footer>
+                {{ $slot }}
+            </main>
+
+            <footer class="text-body-secondary border-top px-4 py-3">
+                <small>{{ config('app.name') }} &copy; {{ date('Y') }}</small>
+            </footer>
+        </div>
+    </div>
 </body>
 </html>

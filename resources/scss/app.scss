@@ -5,3 +5,19 @@ $border-radius: .5rem;
 
 // 2. ...depois o Bootstrap, que passa a usar os nossos valores.
 @import 'bootstrap/scss/bootstrap';
+
+// Layout do painel
+.sidebar {
+    --bs-offcanvas-width: 260px;
+}
+
+@include media-breakpoint-up(lg) {
+    .sidebar {
+        width: 260px;
+        flex-shrink: 0;
+    }
+}
+
+.min-w-0 {
+    min-width: 0;
+}

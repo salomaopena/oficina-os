@@ -2,6 +2,11 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 
 export default defineConfig({
+    experimental: {
+        // O CSS procura as fontes ao lado dele mesmo. Assim os ícones aparecem tanto
+        // no "php artisan serve" quanto numa subpasta do XAMPP.
+        renderBuiltUrl: () => ({ relative: true }),
+    },
     plugins: [
         laravel({
             input: ['resources/scss/app.scss', 'resources/js/app.js'],

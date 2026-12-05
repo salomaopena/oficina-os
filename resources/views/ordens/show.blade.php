@@ -22,5 +22,7 @@
         </div>
     </div>
 
-    <a href="{{ route('ordens.index') }}" class="btn btn-outline-secondary">Voltar à lista</a>
+    <a href="{{ route('ordens.index') }}" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left me-1"></i> Voltar à lista
+    </a>
 </x-layout>
