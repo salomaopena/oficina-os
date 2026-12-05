@@ -26,6 +26,11 @@
             </div>
         </div>
 
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="lembrar" name="lembrar" value="1" @checked(old('lembrar'))>
+            <label class="form-check-label" for="lembrar">Lembrar-me neste computador</label>
+        </div>
+
         <button type="submit" class="btn btn-primary w-100">
             <i class="fa-solid fa-right-to-bracket me-1"></i> Entrar
         </button>
