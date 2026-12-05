@@ -22,7 +22,16 @@
         </div>
     </div>
 
-    <a href="{{ route('ordens.index') }}" class="btn btn-outline-secondary">
-        <i class="fa-solid fa-arrow-left me-1"></i> Voltar à lista
-    </a>
+    <div class="d-flex gap-2">
+        <a href="{{ route('ordens.index') }}" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Voltar à lista
+        </a>
+
+        <form method="POST" action="{{ route('ordens.concluir', $ordem['numero']) }}">
+            @csrf
+            <button type="submit" class="btn btn-success">
+                <i class="fa-solid fa-check me-1"></i> Concluir OS
+            </button>
+        </form>
+    </div>
 </x-layout>

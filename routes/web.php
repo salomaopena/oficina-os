@@ -14,4 +14,5 @@ Route::controller(OrdemServicoController::class)
     ->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/{numero}', 'show')->whereNumber('numero')->name('show');
+        Route::post('/{numero}/concluir', 'concluir')->whereNumber('numero')->name('concluir');
     });

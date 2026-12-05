@@ -17,6 +17,8 @@
             <main class="container-fluid flex-grow-1 p-4">
                 <h1 class="h3 mb-4">{{ $titulo }}</h1>
 
+                <x-alertas />
+
                 {{ $slot }}
             </main>
 
