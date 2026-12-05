@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         // A ordem importa: cada seeder usa o que o anterior criou.
         $this->call([
             PerfilSeeder::class,
+            MenuSeeder::class,
             CatalogoSeeder::class,
             UsuarioSeeder::class,
         ]);

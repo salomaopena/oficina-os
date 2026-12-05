@@ -12,11 +12,11 @@
         </a>
 
         <ul class="nav nav-pills flex-column gap-1">
-            @foreach (config('menu') as $item)
+            @foreach ($menus as $menu)
                 <li class="nav-item">
-                    <a href="{{ route($item['rota']) }}"
-                       @class(['nav-link text-white', 'active bg-warning text-dark' => request()->routeIs($item['ativo'])])>
-                        <i class="fa-solid {{ $item['icone'] }} fa-fw me-2"></i>{{ $item['rotulo'] }}
+                    <a href="{{ route($menu->rota) }}"
+                       @class(['nav-link text-white', 'active bg-warning text-dark' => request()->routeIs($menu->padrao_ativo)])>
+                        <i class="fa-solid {{ $menu->icone }} fa-fw me-2"></i>{{ $menu->nome }}
                     </a>
                 </li>
             @endforeach
