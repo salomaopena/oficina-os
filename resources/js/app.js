@@ -1,6 +1,7 @@
 import 'bootstrap';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './modais';
+import './busca-cliente';
 
 // Botão do "olho": mostra ou esconde a senha do campo indicado.
 document.querySelectorAll('[data-mostrar-senha]').forEach((botao) => {

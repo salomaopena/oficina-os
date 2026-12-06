@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\EsqueciSenhaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
+use App\Http\Controllers\BuscarClientesController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MarcaController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\ModeloController;
 use App\Http\Controllers\ModelosDaMarcaController;
 use App\Http\Controllers\OrdemServicoController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\VeiculoController;
 use Illuminate\Support\Facades\Route;
 
 // Só para quem NÃO entrou
@@ -43,8 +45,13 @@ Route::middleware('auth')->group(function () {
         ->middleware('perfil:ADMIN')
         ->name('usuarios.index');
 
+    // Quem vê e quem altera veículos é decidido pela VeiculoPolicy.
+    Route::resource('veiculos', VeiculoController::class);
+
     // Cadastros da equipe: administrador e atendente
     Route::middleware('perfil:ADMIN,ATENDENTE')->group(function () {
+        // Antes do resource, senão "buscar" seria lido como o número de um cliente.
+        Route::get('/clientes/buscar', BuscarClientesController::class)->name('clientes.buscar');
         Route::resource('clientes', ClienteController::class);
         // Marcas se cadastram e editam numa janela da própria lista: não há telas create/edit.
         Route::resource('marcas', MarcaController::class)->only(['index', 'store', 'update', 'destroy']);

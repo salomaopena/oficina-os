@@ -20,6 +20,7 @@ class MenuSeeder extends Seeder
             ['Dashboard', 'fa-gauge-high', 'dashboard', 'dashboard', $todos],
             ['Ordens de serviço', 'fa-clipboard-list', 'ordens.index', 'ordens.*', $todos],
             ['Clientes', 'fa-address-book', 'clientes.index', 'clientes.*', $equipe],
+            ['Veículos', 'fa-car', 'veiculos.index', 'veiculos.*', [...$equipe, CodigoPerfil::Cliente]],
             ['Marcas', 'fa-tags', 'marcas.index', 'marcas.*', $equipe],
             ['Modelos', 'fa-car-side', 'modelos.index', 'modelos.*', $equipe],
             ['Usuários', 'fa-users-gear', 'usuarios.index', 'usuarios.*', $admin],

@@ -20,10 +20,19 @@
     </div>
 
     <div class="card mb-3">
-        <div class="card-header">Veículos</div>
+        <div class="card-header d-flex justify-content-between align-items-center">
+            Veículos
+            @can('create', App\Models\Veiculo::class)
+                <a href="{{ route('veiculos.create', ['cliente_id' => $cliente->id]) }}" class="btn btn-sm btn-primary">
+                    <i class="fa-solid fa-plus me-1"></i> Novo veículo
+                </a>
+            @endcan
+        </div>
         <ul class="list-group list-group-flush">
             @forelse ($cliente->veiculos as $veiculo)
-                <li class="list-group-item">{{ $veiculo->descricao }} - {{ $veiculo->placa }}</li>
+                <li class="list-group-item">
+                    <a href="{{ route('veiculos.show', $veiculo) }}">{{ $veiculo->descricao }} - {{ $veiculo->placa }}</a>
+                </li>
             @empty
                 <li class="list-group-item text-body-secondary">Nenhum veículo cadastrado.</li>
             @endforelse
