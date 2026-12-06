@@ -1,10 +1,10 @@
-@props(['id', 'titulo', 'acao', 'metodo' => 'POST', 'botao' => 'Salvar', 'icone' => 'fa-floppy-disk', 'cor' => 'primary', 'fechar' => 'Cancelar'])
+@props(['id', 'titulo', 'acao', 'metodo' => 'POST', 'botao' => 'Salvar', 'icone' => 'fa-floppy-disk', 'cor' => 'primary', 'fechar' => 'Cancelar', 'arquivos' => false])
 
 {{-- Uma janela por cima da página, para formulários curtos. O miolo ($slot) são os campos. --}}
 <div class="modal fade" id="{{ $id }}" tabindex="-1" aria-labelledby="{{ $id }}-titulo" aria-hidden="true"
      @if (old('_modal') === $id) data-abrir="{{ old('_acao') }}" @endif>
     <div class="modal-dialog">
-        <form method="POST" action="{{ $acao }}" class="modal-content" novalidate>
+        <form method="POST" action="{{ $acao }}" class="modal-content" novalidate @if ($arquivos) enctype="multipart/form-data" @endif>
             @csrf
             <input type="hidden" name="_method" value="{{ $metodo }}" @disabled($metodo === 'POST')>
             {{-- Voltam junto com os erros e dizem qual janela reabrir. --}}

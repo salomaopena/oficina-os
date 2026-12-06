@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Enums\CodigoPerfil;
 use App\Enums\Permissao;
+use App\Enums\StatusOs;
 use App\Models\OrdemServico;
 use App\Models\User;
 
@@ -79,6 +80,26 @@ class OrdemServicoPolicy
     public function estornar(User $user, OrdemServico $ordem): bool
     {
         return $user->pode(Permissao::PagamentosEstornar) && $this->view($user, $ordem);
+    }
+
+    /** Quem enxerga a ordem enxerga as fotos: o cliente também, é a prova do estado do carro. */
+    public function verFotos(User $user, OrdemServico $ordem): bool
+    {
+        return $this->view($user, $ordem);
+    }
+
+    /** Fotografar vale para ordem aberta ou já entregue; numa cancelada não há mais o que provar. */
+    public function enviarFotos(User $user, OrdemServico $ordem): bool
+    {
+        return $user->pode(Permissao::FotosEnviar)
+            && $this->view($user, $ordem)
+            && $ordem->status !== StatusOs::Cancelada;
+    }
+
+    /** Apagar prova é decisão do administrador, salvo quem ele autorizar. */
+    public function excluirFotos(User $user, OrdemServico $ordem): bool
+    {
+        return $user->pode(Permissao::FotosExcluir) && $this->view($user, $ordem);
     }
 
     public function anotar(User $user, OrdemServico $ordem): bool

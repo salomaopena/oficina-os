@@ -233,3 +233,40 @@
 .texto-livre {
     white-space: pre-line;
 }
+
+// Fotos de uma ordem: miniaturas do mesmo tamanho, recortadas no centro
+.foto-os {
+    position: relative;
+
+    a {
+        display: block;
+        overflow: hidden;
+        border-radius: var(--bs-border-radius);
+        border: 1px solid var(--bs-border-color);
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        transition: transform .2s ease;
+    }
+
+    a:hover img,
+    a:focus-visible img {
+        transform: scale(1.04);
+    }
+
+    .foto-os-selo {
+        position: absolute;
+        top: .5rem;
+        left: .5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .foto-os img {
+        transition: none;
+    }
+}

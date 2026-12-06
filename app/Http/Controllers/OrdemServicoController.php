@@ -108,7 +108,7 @@ class OrdemServicoController extends Controller
         Gate::authorize('view', $ordem);
 
         $ordem->load([
-            'cliente.user', 'veiculo.modelo.marca', 'itens.servico', 'itens.mecanico.user', 'historico.user', 'pagamentos.recebidoPor',
+            'cliente.user', 'veiculo.modelo.marca', 'itens.servico', 'itens.mecanico.user', 'historico.user', 'pagamentos.recebidoPor', 'fotos.enviadaPor',
             'mecanico.user', 'mecanico.especialidade', 'apoio.user', 'apoio.especialidade',
         ]);
 

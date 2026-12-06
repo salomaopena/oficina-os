@@ -10,6 +10,7 @@ use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\ContasAReceberController;
 use App\Http\Controllers\EspecialidadeController;
 use App\Http\Controllers\EstoqueController;
+use App\Http\Controllers\FotoOsController;
 use App\Http\Controllers\HabilidadeController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ItemOsController;
@@ -151,6 +152,16 @@ Route::middleware('auth')->group(function () {
         ->group(function () {
             Route::post('/', 'store')->name('store');
             Route::delete('/{item}', 'destroy')->name('destroy');
+        });
+
+    // A foto tem o mesmo dono que a ordem: o controller confere (e a Policy decide quem vê).
+    Route::controller(FotoOsController::class)
+        ->prefix('ordens/{ordem}/fotos')
+        ->name('ordens.fotos.')
+        ->group(function () {
+            Route::post('/', 'store')->name('store');
+            Route::get('/{foto}', 'show')->name('show');
+            Route::delete('/{foto}', 'destroy')->name('destroy');
         });
 
     Route::controller(PagamentoController::class)

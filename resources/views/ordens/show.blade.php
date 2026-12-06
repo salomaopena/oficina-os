@@ -86,6 +86,8 @@
                 @include('ordens._pagamentos')
             @endcan
 
+            @include('ordens._fotos')
+
             @include('ordens._historico')
         </div>
     </div>

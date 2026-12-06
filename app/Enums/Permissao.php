@@ -28,6 +28,8 @@ enum Permissao: string
     case OrdensEditar = 'ordens.editar';
     case PagamentosReceber = 'pagamentos.receber';
     case PagamentosEstornar = 'pagamentos.estornar';
+    case FotosEnviar = 'fotos.enviar';
+    case FotosExcluir = 'fotos.excluir';
 
     case ServicosGerir = 'servicos.gerir';
     case EstoqueGerir = 'estoque.gerir';
@@ -54,6 +56,8 @@ enum Permissao: string
             self::OrdensEditar => 'Editar ordens e lançar itens',
             self::PagamentosReceber => 'Registrar pagamentos',
             self::PagamentosEstornar => 'Estornar pagamentos',
+            self::FotosEnviar => 'Enviar fotos para a ordem',
+            self::FotosExcluir => 'Excluir fotos da ordem',
             self::ServicosGerir => 'Gerir serviços e peças',
             self::EstoqueGerir => 'Gerir o estoque',
             self::MecanicosGerir => 'Gerir mecânicos, especialidades e habilidades',
@@ -69,7 +73,8 @@ enum Permissao: string
             self::ClientesVer, self::ClientesCriar, self::ClientesEditar, self::ClientesExcluir => 'Clientes',
             self::VeiculosVer, self::VeiculosCriar, self::VeiculosEditar, self::VeiculosExcluir => 'Veículos',
             self::MarcasGerir, self::ModelosGerir => 'Marcas e modelos',
-            self::OrdensCriar, self::OrdensEditar, self::PagamentosReceber, self::PagamentosEstornar => 'Ordens e pagamentos',
+            self::OrdensCriar, self::OrdensEditar, self::PagamentosReceber, self::PagamentosEstornar,
+            self::FotosEnviar, self::FotosExcluir => 'Ordens, pagamentos e fotos',
             self::ServicosGerir, self::EstoqueGerir, self::MecanicosGerir => 'Catálogo e equipe',
             self::RelatoriosVer, self::ReceberVer, self::LixeiraGerir => 'Administração',
         };
@@ -87,6 +92,8 @@ enum Permissao: string
             self::MarcasGerir, self::ModelosGerir,
             self::OrdensCriar, self::OrdensEditar, self::PagamentosReceber => $equipe,
             self::VeiculosVer => [...$equipe, CodigoPerfil::Cliente],
+            // O mecânico fotografa o que encontra: o privilégio abre a ação, a ordem dele limita onde.
+            self::FotosEnviar => [...$equipe, CodigoPerfil::Mecanico],
             default => $admin,
         };
     }

@@ -84,6 +84,11 @@ class OrdemServico extends Model
         return $this->hasMany(ItemOs::class);
     }
 
+    public function fotos(): HasMany
+    {
+        return $this->hasMany(FotoOs::class)->oldest('id');
+    }
+
     public function pagamentos(): HasMany
     {
         return $this->hasMany(Pagamento::class)->oldest('pago_em')->oldest('id');
