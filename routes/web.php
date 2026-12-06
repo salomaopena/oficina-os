@@ -9,6 +9,7 @@ use App\Http\Controllers\BuscarUsuariosController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EspecialidadeController;
+use App\Http\Controllers\EstoqueController;
 use App\Http\Controllers\HabilidadeController;
 use App\Http\Controllers\ItemOsController;
 use App\Http\Controllers\LixeiraController;
@@ -82,6 +83,13 @@ Route::middleware('auth')->group(function () {
         Route::controller(RelatorioController::class)->prefix('relatorios')->name('relatorios.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/exportar', 'exportar')->name('exportar');
+        });
+
+        Route::controller(EstoqueController::class)->prefix('estoque')->name('estoque.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{servico}', 'show')->whereNumber('servico')->name('show');
+            Route::post('/{servico}/entrada', 'entrada')->whereNumber('servico')->name('entrada');
+            Route::post('/{servico}/ajuste', 'ajuste')->whereNumber('servico')->name('ajuste');
         });
 
         Route::resource('usuarios', UsuarioController::class)->except('show');

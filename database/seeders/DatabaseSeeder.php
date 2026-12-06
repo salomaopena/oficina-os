@@ -2,13 +2,12 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
+    // Sem o trait WithoutModelEvents que o Laravel traz: os seeders disparam os mesmos eventos
+    // do sistema (como o livro de estoque de uma peça nova), então os dados já nascem coerentes.
     public function run(): void
     {
         // Mesma semente, mesmos dados "aleatórios" em todo computador.

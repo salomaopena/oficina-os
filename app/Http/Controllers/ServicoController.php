@@ -46,7 +46,8 @@ class ServicoController extends Controller
     public function update(ServicoRequest $request, Servico $servico): RedirectResponse
     {
         // Mudar o preço aqui NÃO muda ordens antigas: o item guarda o preço da época.
-        $servico->update($request->validated());
+        // O estoque não se edita aqui: só pela tela de Estoque, que anota cada mudança.
+        $servico->update($request->safe()->except('estoque'));
 
         return redirect()->route('servicos.index')->with('sucesso', 'Item atualizado.');
     }

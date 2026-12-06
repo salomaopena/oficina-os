@@ -3,10 +3,12 @@
 namespace App\Ordens;
 
 use App\Enums\TipoServico;
+use App\Estoque\Estoque;
 use App\Exceptions\RegraDaOficina;
 use App\Models\ItemOs;
 use App\Models\OrdemServico;
 use App\Models\Servico;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -15,20 +17,19 @@ use Illuminate\Support\Facades\DB;
  */
 class ItensDaOrdem
 {
-    public function adicionar(OrdemServico $ordem, int $servicoId, int $quantidade, ?int $mecanicoId = null): ItemOs
+    public function __construct(private Estoque $estoque) {}
+
+    public function adicionar(OrdemServico $ordem, int $servicoId, int $quantidade, ?int $mecanicoId = null, ?User $quem = null): ItemOs
     {
-        return DB::transaction(function () use ($ordem, $servicoId, $quantidade, $mecanicoId) {
+        return DB::transaction(function () use ($ordem, $servicoId, $quantidade, $mecanicoId, $quem) {
             $ordem = $this->travarOrdemAberta($ordem);
 
             // lockForUpdate: quem chegar depois ESPERA, e lê o estoque já atualizado.
             $servico = Servico::lockForUpdate()->findOrFail($servicoId);
 
+            // O Estoque confere se há peças, desconta e anota no livro.
             if ($servico->tipo === TipoServico::Peca) {
-                if ($servico->estoque < $quantidade) {
-                    throw new RegraDaOficina("Estoque insuficiente de {$servico->nome}: restam {$servico->estoque}.");
-                }
-
-                $servico->decrement('estoque', $quantidade);
+                $this->estoque->baixar($servico, $quantidade, $ordem, $quem);
             }
 
             // Só mão de obra tem executor. Sem escolha, é o responsável da ordem.
@@ -49,9 +50,9 @@ class ItensDaOrdem
         }, attempts: 3); // se o banco acusar um "deadlock", tenta de novo
     }
 
-    public function remover(OrdemServico $ordem, ItemOs $item): void
+    public function remover(OrdemServico $ordem, ItemOs $item, ?User $quem = null): void
     {
-        DB::transaction(function () use ($ordem, $item) {
+        DB::transaction(function () use ($ordem, $item, $quem) {
             $ordem = $this->travarOrdemAberta($ordem);
 
             // Relemos o item: se outra pessoa já o removeu, não devolvemos o estoque duas vezes.
@@ -62,20 +63,20 @@ class ItensDaOrdem
                 throw new RegraDaOficina('A ordem já recebeu pagamento maior que o novo total. Estorne um pagamento antes de remover este item.');
             }
 
-            $this->devolverAoEstoque($item);
+            $this->devolverAoEstoque($item, $ordem, $quem);
 
             $item->delete();
         }, attempts: 3);
     }
 
     /** Peça que não vai mais ser usada volta para a prateleira. */
-    public function devolverAoEstoque(ItemOs $item): void
+    public function devolverAoEstoque(ItemOs $item, OrdemServico $ordem, ?User $quem = null): void
     {
         // withTrashed: a peça pode ter sido excluída do catálogo depois do lançamento.
-        $servico = Servico::withTrashed()->lockForUpdate()->findOrFail($item->servico_id);
+        $servico = Servico::withTrashed()->findOrFail($item->servico_id);
 
         if ($servico->tipo === TipoServico::Peca) {
-            $servico->increment('estoque', $item->quantidade);
+            $this->estoque->devolver($servico, $item->quantidade, $ordem, $quem);
         }
     }
 

@@ -25,6 +25,7 @@ class MenuSeeder extends Seeder
             ['Cadastros', 'Marcas', 'fa-tags', 'marcas.index', 'marcas.*', $equipe],
             ['Cadastros', 'Modelos', 'fa-car-side', 'modelos.index', 'modelos.*', $equipe],
             ['Cadastros', 'Serviços e peças', 'fa-boxes-stacked', 'servicos.index', 'servicos.*', $admin],
+            ['Cadastros', 'Estoque', 'fa-warehouse', 'estoque.index', 'estoque.*', $admin],
             ['Cadastros', 'Mecânicos', 'fa-user-gear', 'mecanicos.index', 'mecanicos.*', $admin],
             ['Administração', 'Relatórios', 'fa-chart-column', 'relatorios.index', 'relatorios.*', $admin],
             ['Administração', 'Usuários', 'fa-users-gear', 'usuarios.index', 'usuarios.*', $admin],

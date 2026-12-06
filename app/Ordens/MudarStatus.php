@@ -34,7 +34,7 @@ class MudarStatus
 
             if ($novo === StatusOs::Cancelada) {
                 // As peças não foram usadas. Os itens ficam registrados na ordem.
-                $atual->itens()->get()->each(fn ($item) => $this->itens->devolverAoEstoque($item));
+                $atual->itens()->get()->each(fn ($item) => $this->itens->devolverAoEstoque($item, $atual, $quem));
             }
 
             $atual->update([

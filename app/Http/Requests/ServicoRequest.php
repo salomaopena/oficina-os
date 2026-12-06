@@ -44,7 +44,11 @@ class ServicoRequest extends FormRequest
             'tipo' => ['required', Rule::enum(TipoServico::class)],
             // Dinheiro: no máximo 2 casas e cabendo em decimal(10,2)
             'preco' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
-            'estoque' => ['nullable', 'required_if:tipo,'.TipoServico::Peca->value, 'integer', 'min:0'],
+            // Só o cadastro novo informa o estoque. Depois, mexe-se nele pela tela de Estoque,
+            // que deixa um registro de cada mudança.
+            'estoque' => $this->route('servico')
+                ? ['nullable']
+                : ['nullable', 'required_if:tipo,'.TipoServico::Peca->value, 'integer', 'min:0'],
             'ativo' => ['boolean'],
         ];
     }

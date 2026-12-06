@@ -16,7 +16,7 @@ class ItemOsController extends Controller
 
     public function store(ItemOsRequest $request, OrdemServico $ordem): RedirectResponse
     {
-        $item = $this->itens->adicionar($ordem, $request->integer('servico_id'), $request->integer('quantidade'), $request->integer('mecanico_id') ?: null);
+        $item = $this->itens->adicionar($ordem, $request->integer('servico_id'), $request->integer('quantidade'), $request->integer('mecanico_id') ?: null, $request->user());
 
         return back()->with('sucesso', "{$item->servico->nome} adicionado à ordem.");
     }
@@ -28,7 +28,7 @@ class ItemOsController extends Controller
         // Sem isto, bastaria trocar o número no endereço para apagar item de OUTRA ordem.
         abort_unless($item->ordem_servico_id === $ordem->id, 404);
 
-        $this->itens->remover($ordem, $item);
+        $this->itens->remover($ordem, $item, request()->user());
 
         return back()->with('sucesso', 'Item removido.');
     }

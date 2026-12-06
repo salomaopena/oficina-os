@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TipoMovimentacao;
 use App\Enums\TipoServico;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -16,6 +17,27 @@ use Illuminate\Support\Number;
 class Servico extends Model
 {
     use HasFactory, SoftDeletes;
+
+    /** Peça cadastrada com estoque já nasce com a primeira linha do livro. */
+    protected static function booted(): void
+    {
+        static::created(function (Servico $servico) {
+            if ($servico->tipo === TipoServico::Peca && $servico->estoque > 0) {
+                $servico->movimentacoes()->create([
+                    'tipo' => TipoMovimentacao::SaldoInicial,
+                    'quantidade' => $servico->estoque,
+                    'saldo_apos' => $servico->estoque,
+                    'observacao' => 'Cadastro da peça',
+                ]);
+            }
+        });
+    }
+
+    /** O livro do estoque desta peça. */
+    public function movimentacoes(): HasMany
+    {
+        return $this->hasMany(MovimentacaoEstoque::class);
+    }
 
     /** Lançamentos deste item em ordens de serviço. */
     public function itens(): HasMany

@@ -15,7 +15,15 @@
                  :valor="$servico->preco === null ? null : number_format($servico->preco, 2, ',', '.')" />
     </div>
     <div class="col-md-4" data-mostrar-quando="tipo" data-valor="{{ TipoServico::Peca->value }}">
-        <x-campo nome="estoque" rotulo="Estoque" tipo="number" :valor="$servico->estoque" min="0" />
+        @if ($servico->exists)
+            <label class="form-label">Estoque</label>
+            <div class="form-control-plaintext">
+                {{ $servico->estoque }}
+                <a href="{{ route('estoque.show', $servico) }}" class="ms-2 small">movimentar</a>
+            </div>
+        @else
+            <x-campo nome="estoque" rotulo="Estoque inicial" tipo="number" :valor="$servico->estoque" min="0" />
+        @endif
     </div>
 </div>
 
