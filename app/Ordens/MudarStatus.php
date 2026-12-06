@@ -6,6 +6,7 @@ use App\Enums\StatusOs;
 use App\Exceptions\RegraDaOficina;
 use App\Models\OrdemServico;
 use App\Models\User;
+use App\Notifications\OrdemConcluida;
 use Illuminate\Support\Facades\DB;
 
 class MudarStatus
@@ -38,6 +39,22 @@ class MudarStatus
             ]);
 
             $atual->registrarHistorico($anterior, $novo, $quem, $observacao);
+
+            if ($novo === StatusOs::Concluida) {
+                $this->avisarCliente($atual);
+            }
         }, attempts: 3);
+    }
+
+    /** Cliente excluído não recebe e-mail. */
+    private function avisarCliente(OrdemServico $ordem): void
+    {
+        $cliente = $ordem->cliente;
+
+        if ($cliente->trashed() || ! $cliente->user || $cliente->user->trashed()) {
+            return;
+        }
+
+        $cliente->user->notify(new OrdemConcluida($ordem));
     }
 }
