@@ -55,12 +55,12 @@ class Veiculo extends Model
 
     public function cliente(): BelongsTo
     {
-        return $this->belongsTo(Cliente::class);
+        return $this->belongsTo(Cliente::class)->withTrashed();
     }
 
     public function modelo(): BelongsTo
     {
-        return $this->belongsTo(Modelo::class);
+        return $this->belongsTo(Modelo::class)->withTrashed();
     }
 
     public function ordens(): HasMany

@@ -26,6 +26,6 @@ class ItemOs extends Model
 
     public function servico(): BelongsTo
     {
-        return $this->belongsTo(Servico::class);
+        return $this->belongsTo(Servico::class)->withTrashed();
     }
 }

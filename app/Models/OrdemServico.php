@@ -32,17 +32,18 @@ class OrdemServico extends Model
 
     public function cliente(): BelongsTo
     {
-        return $this->belongsTo(Cliente::class);
+        // withTrashed(): o histórico continua legível mesmo depois da exclusão.
+        return $this->belongsTo(Cliente::class)->withTrashed();
     }
 
     public function veiculo(): BelongsTo
     {
-        return $this->belongsTo(Veiculo::class);
+        return $this->belongsTo(Veiculo::class)->withTrashed();
     }
 
     public function mecanico(): BelongsTo
     {
-        return $this->belongsTo(Mecanico::class);
+        return $this->belongsTo(Mecanico::class)->withTrashed();
     }
 
     public function itens(): HasMany

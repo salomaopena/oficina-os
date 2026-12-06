@@ -26,6 +26,7 @@ class MenuSeeder extends Seeder
             ['Serviços e peças', 'fa-boxes-stacked', 'servicos.index', 'servicos.*', $admin],
             ['Mecânicos', 'fa-user-gear', 'mecanicos.index', 'mecanicos.*', $admin],
             ['Usuários', 'fa-users-gear', 'usuarios.index', 'usuarios.*', $admin],
+            ['Lixeira', 'fa-trash-can', 'lixeira.index', 'lixeira.*', $admin],
             ['Sobre', 'fa-circle-info', 'sobre', 'sobre', $todos],
         ];
 

@@ -23,7 +23,7 @@ class Modelo extends Model
 
     public function marca(): BelongsTo
     {
-        return $this->belongsTo(Marca::class);
+        return $this->belongsTo(Marca::class)->withTrashed();
     }
 
     public function veiculos(): HasMany

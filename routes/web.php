@@ -9,6 +9,7 @@ use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EspecialidadeController;
 use App\Http\Controllers\HabilidadeController;
+use App\Http\Controllers\LixeiraController;
 use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\MecanicoController;
 use App\Http\Controllers\ModeloController;
@@ -72,6 +73,11 @@ Route::middleware('auth')->group(function () {
         Route::resource('mecanicos', MecanicoController::class)->except('show');
         Route::resource('especialidades', EspecialidadeController::class)->only(['index', 'store', 'destroy']);
         Route::resource('habilidades', HabilidadeController::class)->only(['index', 'store', 'destroy']);
+
+        Route::controller(LixeiraController::class)->prefix('lixeira')->name('lixeira.')->group(function () {
+            Route::get('/{tipo?}', 'index')->name('index');
+            Route::patch('/{tipo}/{id}', 'restaurar')->whereNumber('id')->name('restaurar');
+        });
     });
 
     Route::controller(OrdemServicoController::class)
