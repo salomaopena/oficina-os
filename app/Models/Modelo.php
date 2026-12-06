@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +14,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Modelo extends Model
 {
     use SoftDeletes;
+
+    #[Scope]
+    protected function busca(Builder $query, ?string $termo): void
+    {
+        $query->when($termo, fn (Builder $q) => $q->where('nome', 'like', "%{$termo}%"));
+    }
 
     public function marca(): BelongsTo
     {

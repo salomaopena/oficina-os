@@ -5,6 +5,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MarcaController;
+use App\Http\Controllers\ModeloController;
+use App\Http\Controllers\ModelosDaMarcaController;
 use App\Http\Controllers\OrdemServicoController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +46,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware('perfil:ADMIN,ATENDENTE')->group(function () {
         // Marcas se cadastram e editam numa janela da própria lista: não há telas create/edit.
         Route::resource('marcas', MarcaController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('modelos', ModeloController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::get('/marcas/{marca}/modelos', ModelosDaMarcaController::class)->name('marcas.modelos');
     });
 
     Route::controller(OrdemServicoController::class)

@@ -22,3 +22,42 @@ document.querySelectorAll('form[data-confirmar]').forEach((formulario) => {
         }
     });
 });
+
+// Select dependente: ao escolher a marca, busca os modelos dela no servidor.
+document.querySelectorAll('select[data-modelos-de]').forEach((modelos) => {
+    const marcas = document.getElementById(modelos.dataset.modelosDe);
+    const vazio = modelos.options[0].text;
+
+    marcas.addEventListener('change', async () => {
+        const marcaId = marcas.value;
+
+        modelos.replaceChildren(new Option(vazio, ''));
+
+        if (!marcaId) {
+            return;
+        }
+
+        modelos.disabled = true;
+
+        try {
+            const url = modelos.dataset.url.replace('__MARCA__', marcaId);
+            const resposta = await fetch(url, { headers: { Accept: 'application/json' } });
+
+            if (!resposta.ok) {
+                throw new Error(`Erro ${resposta.status}`);
+            }
+
+            const lista = await resposta.json();
+
+            // Se a marca mudou enquanto esperávamos, esta resposta já não serve.
+            if (marcas.value === marcaId) {
+                lista.forEach((modelo) => modelos.add(new Option(modelo.nome, modelo.id)));
+            }
+        } catch (erro) {
+            console.error(erro);
+            window.alert('Não foi possível carregar os modelos. Atualize a página e tente de novo.');
+        } finally {
+            modelos.disabled = false;
+        }
+    });
+});
