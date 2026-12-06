@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Schema;
 
 /** A lista de "antes de ligar" virou um comando: roda no servidor e diz o que falta. */
-#[Signature('oficina:verificar')]
+#[Signature('oficina:verificar {--demo : este é o servidor de demonstração}')]
 #[Description('Confere se a instalação está pronta para produção')]
 class VerificarProducao extends Command
 {
@@ -53,7 +53,8 @@ class VerificarProducao extends Command
             ['Cookie de sessão só por HTTPS', (bool) config('session.secure'), 'SESSION_SECURE_COOKIE=true'],
             ['E-mail sai de verdade', ! in_array(config('mail.default'), ['log', 'array'], true), 'MAIL_MAILER=smtp e os dados do provedor'],
             ['Fila não é síncrona', config('queue.default') !== 'sync', 'QUEUE_CONNECTION=database'],
-            ['Nenhuma conta de demonstração', ! $this->temContasDeTeste(), 'Apague os usuários @oficina.test e use php artisan oficina:criar-admin'],
+            ['Nenhuma conta de demonstração', $this->option('demo') || ! $this->temContasDeTeste(), 'Apague os usuários @oficina.test e use php artisan oficina:criar-admin'],
+            ['Modo demonstração só onde deve', config('oficina.demo') === (bool) $this->option('demo'), 'OFICINA_DEMO=true apaga o banco toda madrugada: só no servidor de demonstração (e verifique com --demo)'],
             ['Dados da oficina preenchidos', config('oficina.documento') !== '00.000.000/0001-00', 'OFICINA_CNPJ e demais OFICINA_* no .env'],
             ['Link das fotos criado', is_link(public_path('storage')) || is_dir(public_path('storage')), 'php artisan storage:link'],
         ];

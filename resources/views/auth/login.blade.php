@@ -36,6 +36,21 @@
         </button>
     </form>
 
+    @if (config('oficina.demo'))
+        {{-- Só no servidor de demonstração: contas de teste, com dados inventados. --}}
+        <div class="alert alert-info mt-3 mb-0 small" role="note">
+            <strong><i class="fa-solid fa-flask me-1"></i> Ambiente de demonstração</strong>
+            <div>Senha de todas as contas: <code>password</code></div>
+            <ul class="mb-0 ps-3">
+                <li><code>admin@oficina.test</code> · Administrador</li>
+                <li><code>atendente@oficina.test</code> · Atendente</li>
+                <li><code>mecanico@oficina.test</code> · Mecânico</li>
+                <li><code>cliente@oficina.test</code> · Cliente</li>
+            </ul>
+            <div class="mt-1">Os dados são zerados toda madrugada.</div>
+        </div>
+    @endif
+
     <div class="text-center mt-3">
         <a href="{{ route('password.request') }}">Esqueci minha senha</a>
     </div>

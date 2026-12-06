@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // O servidor chama "schedule:run" a cada minuto (veja deploy/crontab.txt); o Laravel decide o que vence.
 Schedule::command('oficina:backup')->dailyAt('02:00')->withoutOverlapping();
+
+// Só o servidor de demonstração é zerado (e o próprio comando se recusa a rodar em outro).
+Schedule::command('oficina:reiniciar-demo')->dailyAt('04:00')->when(fn () => config('oficina.demo'));

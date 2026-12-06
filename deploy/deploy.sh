@@ -28,7 +28,8 @@ rm -rf node_modules
 php artisan storage:link --quiet
 
 echo "==> Conferindo se o servidor está pronto"
-php artisan oficina:verificar
+# Servidor de demonstração: VERIFICAR_OPCOES=--demo ./deploy/deploy.sh
+php artisan oficina:verificar ${VERIFICAR_OPCOES:-}
 
 echo "==> Banco e caches"
 php artisan migrate --force
