@@ -26,6 +26,23 @@ document.querySelectorAll('[data-alternar-tema]').forEach((botao) => {
     });
 });
 
+// Botões de imprimir.
+document.querySelectorAll('[data-imprimir]').forEach((botao) => {
+    botao.addEventListener('click', () => window.print());
+});
+
+// O papel é branco: imprime no tema claro e depois devolve o que estava.
+let temaAntesDeImprimir = null;
+
+window.addEventListener('beforeprint', () => {
+    temaAntesDeImprimir = document.documentElement.dataset.bsTheme;
+    document.documentElement.dataset.bsTheme = 'light';
+});
+
+window.addEventListener('afterprint', () => {
+    document.documentElement.dataset.bsTheme = temaAntesDeImprimir;
+});
+
 // Botão do "olho": mostra ou esconde a senha do campo indicado.
 document.querySelectorAll('[data-mostrar-senha]').forEach((botao) => {
     botao.addEventListener('click', () => {

@@ -1,0 +1,22 @@
+// No papel ficam só o título e os dados.
+@media print {
+    .sidebar.offcanvas-lg,
+    .topbar,
+    footer,
+    .btn,
+    .nao-imprimir {
+        display: none !important;
+    }
+
+    // O seletor com a classe vence o bg-body-tertiary do layout
+    body,
+    body.bg-body-tertiary {
+        background: $white !important;
+        font-size: 12px;
+    }
+
+    .card {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+}

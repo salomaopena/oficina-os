@@ -20,6 +20,7 @@ use App\Http\Controllers\ModelosDaMarcaController;
 use App\Http\Controllers\OrdemPdfController;
 use App\Http\Controllers\OrdemServicoController;
 use App\Http\Controllers\QuadroController;
+use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\ServicoController;
 use App\Http\Controllers\StatusDaOrdemController;
 use App\Http\Controllers\UsuarioController;
@@ -77,6 +78,11 @@ Route::middleware('auth')->group(function () {
 
     // Preços e catálogo: só o administrador
     Route::middleware('perfil:ADMIN')->group(function () {
+        Route::controller(RelatorioController::class)->prefix('relatorios')->name('relatorios.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/exportar', 'exportar')->name('exportar');
+        });
+
         Route::resource('usuarios', UsuarioController::class)->except('show');
         Route::resource('servicos', ServicoController::class)->except('show');
         // Antes do resource, senão "buscar" seria lido como o número de um usuário.
