@@ -2,6 +2,18 @@ import 'bootstrap';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './modais';
 import './busca-cliente';
+import '@fontsource-variable/inter';
+
+// Troca entre o tema claro e o escuro e guarda a escolha neste navegador.
+document.querySelectorAll('[data-alternar-tema]').forEach((botao) => {
+    botao.addEventListener('click', () => {
+        const raiz = document.documentElement;
+        const tema = raiz.dataset.bsTheme === 'dark' ? 'light' : 'dark';
+
+        raiz.dataset.bsTheme = tema;
+        localStorage.setItem('tema', tema);
+    });
+});
 
 // Botão do "olho": mostra ou esconde a senha do campo indicado.
 document.querySelectorAll('[data-mostrar-senha]').forEach((botao) => {

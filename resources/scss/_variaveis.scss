@@ -1,0 +1,35 @@
+// As decisões de design do sistema, todas num lugar só.
+// Este arquivo vem ANTES do Bootstrap, que passa a usar os nossos valores.
+
+// Cores da marca
+$primary: #1e3a5f;
+$warning: #f28c28;
+$success: #1a7f55;
+$danger: #c2362f;
+
+// Superfícies no tema claro: a página é cinza, os cartões são brancos
+$body-color: #1f2937;
+$body-tertiary-bg: #f3f5f9;
+$body-secondary-bg: #e9edf4;
+$border-color: #e1e6ee;
+
+// Superfícies no tema escuro
+$body-color-dark: #d7dde7;
+$body-bg-dark: #171e2a;
+$body-tertiary-bg-dark: #0f141d;
+$body-secondary-bg-dark: #232c3d;
+$border-color-dark: #2b3547;
+$link-color-dark: #8fb4ec;
+$link-hover-color-dark: #b8d0f4;
+
+// Tipografia
+$font-family-sans-serif: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$headings-font-weight: 650;
+
+// Formas
+$border-radius: .625rem;
+$border-radius-sm: .45rem;
+$border-radius-lg: .875rem;
+$card-cap-bg: transparent;
+$table-cell-padding-y: .75rem;
+$table-cell-padding-x: 1rem;

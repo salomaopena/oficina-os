@@ -15,23 +15,24 @@ class MenuSeeder extends Seeder
         $admin = [CodigoPerfil::Admin];
         $equipe = [CodigoPerfil::Admin, CodigoPerfil::Atendente];
 
-        // nome, ícone, rota, padrão que marca como ativo, perfis
+        // grupo, nome, ícone, rota, padrão que marca como ativo, perfis
         $itens = [
-            ['Dashboard', 'fa-gauge-high', 'dashboard', 'dashboard', $todos],
-            ['Ordens de serviço', 'fa-clipboard-list', 'ordens.index', 'ordens.*', $todos],
-            ['Clientes', 'fa-address-book', 'clientes.index', 'clientes.*', $equipe],
-            ['Veículos', 'fa-car', 'veiculos.index', 'veiculos.*', [...$equipe, CodigoPerfil::Cliente]],
-            ['Marcas', 'fa-tags', 'marcas.index', 'marcas.*', $equipe],
-            ['Modelos', 'fa-car-side', 'modelos.index', 'modelos.*', $equipe],
-            ['Serviços e peças', 'fa-boxes-stacked', 'servicos.index', 'servicos.*', $admin],
-            ['Mecânicos', 'fa-user-gear', 'mecanicos.index', 'mecanicos.*', $admin],
-            ['Usuários', 'fa-users-gear', 'usuarios.index', 'usuarios.*', $admin],
-            ['Lixeira', 'fa-trash-can', 'lixeira.index', 'lixeira.*', $admin],
-            ['Sobre', 'fa-circle-info', 'sobre', 'sobre', $todos],
+            ['Oficina', 'Dashboard', 'fa-gauge-high', 'dashboard', 'dashboard', $todos],
+            ['Oficina', 'Ordens de serviço', 'fa-clipboard-list', 'ordens.index', 'ordens.*', $todos],
+            ['Cadastros', 'Clientes', 'fa-address-book', 'clientes.index', 'clientes.*', $equipe],
+            ['Cadastros', 'Veículos', 'fa-car', 'veiculos.index', 'veiculos.*', [...$equipe, CodigoPerfil::Cliente]],
+            ['Cadastros', 'Marcas', 'fa-tags', 'marcas.index', 'marcas.*', $equipe],
+            ['Cadastros', 'Modelos', 'fa-car-side', 'modelos.index', 'modelos.*', $equipe],
+            ['Cadastros', 'Serviços e peças', 'fa-boxes-stacked', 'servicos.index', 'servicos.*', $admin],
+            ['Cadastros', 'Mecânicos', 'fa-user-gear', 'mecanicos.index', 'mecanicos.*', $admin],
+            ['Administração', 'Usuários', 'fa-users-gear', 'usuarios.index', 'usuarios.*', $admin],
+            ['Administração', 'Lixeira', 'fa-trash-can', 'lixeira.index', 'lixeira.*', $admin],
+            ['Ajuda', 'Sobre', 'fa-circle-info', 'sobre', 'sobre', $todos],
         ];
 
-        foreach ($itens as $posicao => [$nome, $icone, $rota, $padrao, $perfis]) {
+        foreach ($itens as $posicao => [$grupo, $nome, $icone, $rota, $padrao, $perfis]) {
             $menu = Menu::updateOrCreate(['rota' => $rota], [
+                'grupo' => $grupo,
                 'nome' => $nome,
                 'icone' => $icone,
                 'padrao_ativo' => $padrao,

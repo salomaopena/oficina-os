@@ -1,20 +1,15 @@
 @props(['titulo'])
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $titulo }} - {{ config('app.name') }}</title>
-    @vite(['resources/scss/app.scss', 'resources/js/app.js'])
-</head>
-<body class="bg-light">
+<x-cabeca :titulo="$titulo" />
+<body class="bg-body-tertiary">
     <div class="d-flex min-vh-100">
         @include('partials.sidebar')
 
         <div class="d-flex flex-column flex-grow-1 min-w-0">
             @include('partials.topbar')
 
-            <main class="container-fluid flex-grow-1 p-4">
+            <main class="container-fluid flex-grow-1 p-3 p-md-4">
                 <h1 class="h3 mb-4">{{ $titulo }}</h1>
 
                 <x-alertas />

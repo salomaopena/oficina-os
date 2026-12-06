@@ -26,7 +26,7 @@
                             <td>{{ $mecanico->especialidade->nome }} ({{ $mecanico->nivel->rotulo() }})</td>
                             <td>
                                 @foreach ($mecanico->habilidades as $habilidade)
-                                    <span class="badge text-bg-light border">{{ $habilidade->nome }}</span>
+                                    <span class="badge bg-body-secondary text-body border">{{ $habilidade->nome }}</span>
                                 @endforeach
                             </td>
                             <td class="text-nowrap">

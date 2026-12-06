@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['nome', 'icone', 'rota', 'padrao_ativo', 'ordem', 'ativo'])]
+#[Fillable(['nome', 'grupo', 'icone', 'rota', 'padrao_ativo', 'ordem', 'ativo'])]
 class Menu extends Model
 {
     protected function casts(): array

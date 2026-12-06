@@ -16,14 +16,14 @@
         <li class="nav-item">
             <a href="{{ route('ordens.index', request()->except('status', 'page')) }}"
                @class(['nav-link', 'active' => ! request('status')])>
-                Todas <span class="badge text-bg-light">{{ $contagem->sum() }}</span>
+                Todas <span class="badge bg-body-secondary text-body">{{ $contagem->sum() }}</span>
             </a>
         </li>
         @foreach (StatusOs::cases() as $status)
             <li class="nav-item">
                 <a href="{{ route('ordens.index', [...request()->except('page'), 'status' => $status->value]) }}"
                    @class(['nav-link', 'active' => request('status') === $status->value])>
-                    {{ $status->rotulo() }} <span class="badge text-bg-light">{{ $contagem->get($status->value, 0) }}</span>
+                    {{ $status->rotulo() }} <span class="badge bg-body-secondary text-body">{{ $contagem->get($status->value, 0) }}</span>
                 </a>
             </li>
         @endforeach

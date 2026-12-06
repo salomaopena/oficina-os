@@ -1,0 +1,34 @@
+// O azul-marinho some no fundo escuro. Aqui ele ganha uma versão mais clara.
+$primary-escuro: #3d6fb8;
+
+@include color-mode(dark) {
+    .btn-primary {
+        @include button-variant($primary-escuro, $primary-escuro);
+    }
+
+    .btn-outline-primary {
+        @include button-outline-variant($link-color-dark, $color-hover: $black);
+    }
+
+    .text-primary {
+        color: $link-color-dark !important;
+    }
+
+    .text-bg-primary {
+        background-color: $primary-escuro !important;
+    }
+
+    .nav-pills {
+        --bs-nav-pills-link-active-bg: #{$primary-escuro};
+    }
+
+    .pagination {
+        --bs-pagination-active-bg: #{$primary-escuro};
+        --bs-pagination-active-border-color: #{$primary-escuro};
+    }
+
+    .form-check-input:checked {
+        border-color: $primary-escuro;
+        background-color: $primary-escuro;
+    }
+}

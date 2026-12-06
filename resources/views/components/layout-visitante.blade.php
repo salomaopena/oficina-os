@@ -1,12 +1,7 @@
 @props(['titulo'])
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $titulo }} - {{ config('app.name') }}</title>
-    @vite(['resources/scss/app.scss', 'resources/js/app.js'])
-</head>
+<x-cabeca :titulo="$titulo" />
 <body class="bg-primary">
     <main class="container d-flex justify-content-center align-items-center min-vh-100 py-4">
         <div class="card border-0 shadow-lg w-100 cartao-visitante">

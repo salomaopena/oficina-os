@@ -1,0 +1,124 @@
+// A moldura do painel: menu lateral, barra do topo e rodapé.
+
+$menu-largura: 264px;
+
+.min-w-0 {
+    min-width: 0;
+}
+
+.sidebar.offcanvas-lg {
+    --bs-offcanvas-width: #{$menu-largura};
+    // !important porque o Bootstrap deixa o offcanvas transparente em telas grandes
+    background: linear-gradient(180deg, shade-color($primary, 25%), shade-color($primary, 62%)) !important;
+    color: $white;
+}
+
+@include media-breakpoint-up(lg) {
+    .sidebar.offcanvas-lg {
+        position: sticky;
+        top: 0;
+        width: $menu-largura;
+        height: 100vh;
+        flex-shrink: 0;
+        overflow-y: auto;
+
+        .offcanvas-body {
+            flex-grow: 1;
+        }
+    }
+}
+
+.sidebar-marca {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1rem;
+    color: $white;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: $border-radius;
+    background: $warning;
+    color: shade-color($primary, 50%);
+}
+
+.sidebar-grupo {
+    margin: 1rem .75rem .35rem;
+    color: rgba($white, .45);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .55rem .75rem;
+    border-radius: $border-radius-sm;
+    color: rgba($white, .78);
+    font-weight: 500;
+
+    &:hover,
+    &:focus-visible {
+        background: rgba($white, .08);
+        color: $white;
+    }
+
+    &.active {
+        background: rgba($white, .13);
+        color: $white;
+        // A faixa laranja marca onde você está
+        box-shadow: inset 3px 0 0 $warning;
+
+        i {
+            color: $warning;
+        }
+    }
+}
+
+.topbar {
+    min-height: 4rem;
+    border-bottom: $border-width solid var(--bs-border-color);
+    background: rgba(var(--bs-body-bg-rgb), .85);
+    backdrop-filter: blur(8px);
+}
+
+.btn-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    color: var(--bs-secondary-color);
+
+    &:hover {
+        background: var(--bs-secondary-bg);
+        color: var(--bs-body-color);
+    }
+
+    // Lua no tema claro, sol no escuro
+    .so-no-escuro {
+        display: none;
+    }
+}
+
+[data-bs-theme='dark'] .btn-icone {
+    .so-no-claro {
+        display: none;
+    }
+
+    .so-no-escuro {
+        display: inline-block;
+    }
+}

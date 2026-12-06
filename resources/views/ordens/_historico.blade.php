@@ -19,7 +19,7 @@
                 <div class="d-flex flex-wrap justify-content-between gap-2">
                     <span>
                         @if ($registro->ehAnotacao())
-                            <span class="badge text-bg-light border"><i class="fa-solid fa-note-sticky me-1"></i>Anotação</span>
+                            <span class="badge bg-body-secondary text-body border"><i class="fa-solid fa-note-sticky me-1"></i>Anotação</span>
                         @else
                             @if ($registro->status_anterior)
                                 <x-status-os :status="$registro->status_anterior" />

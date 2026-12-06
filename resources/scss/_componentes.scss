@@ -1,0 +1,108 @@
+// Ajustes nos componentes do Bootstrap e os nossos próprios.
+
+.card {
+    box-shadow: 0 1px 2px rgba($black, .05), 0 1px 3px rgba($black, .04);
+}
+
+.card-header {
+    padding-top: .85rem;
+    padding-bottom: .85rem;
+    font-weight: 600;
+}
+
+// Uma tabela encostada na borda do cartão acompanha o arredondamento
+.card > .table-responsive:first-child {
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+}
+
+.card > .table-responsive:last-child {
+    border-bottom-left-radius: inherit;
+    border-bottom-right-radius: inherit;
+}
+
+// Cabeçalho das tabelas: discreto, para os dados aparecerem
+.table > thead > tr > th {
+    --bs-table-bg: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+// Números alinhados em colunas
+.table td,
+.table th {
+    font-variant-numeric: tabular-nums;
+}
+
+// Telas de quem ainda não entrou (login, recuperar senha)
+.cartao-visitante {
+    max-width: 420px;
+}
+
+// Fotos de veículos
+.miniatura {
+    width: 64px;
+    height: 48px;
+}
+
+.foto-grande {
+    width: 100%;
+    height: 280px;
+    font-size: 4rem;
+}
+
+// Sugestões da caixa de pesquisa: flutuam por cima do resto do formulário
+.lista-sugestoes {
+    position: absolute;
+    z-index: $zindex-dropdown;
+    width: 100%;
+    max-height: 18rem;
+    overflow-y: auto;
+    box-shadow: $box-shadow;
+
+    [role='option'] {
+        cursor: pointer;
+    }
+}
+
+// Foto da pessoa
+.avatar {
+    width: 28px;
+    height: 28px;
+}
+
+img.avatar-grande {
+    width: 96px;
+    height: 96px;
+}
+
+i.avatar-grande {
+    font-size: 96px;
+}
+
+// Linha do tempo do status da ordem
+.fluxo-status {
+    .marcador {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--bs-secondary-bg);
+    }
+
+    .feita .marcador {
+        background: $warning;
+        color: $white;
+    }
+}
+
+// Texto digitado pelo usuário: respeita as quebras de linha
+.texto-livre {
+    white-space: pre-line;
+}
