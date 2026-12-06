@@ -1,5 +1,5 @@
-// Caixa de pesquisa de clientes: pergunta ao servidor enquanto a pessoa digita.
-document.querySelectorAll('[data-busca-cliente]').forEach((bloco) => {
+// Caixa de pesquisa (clientes e usuários): pergunta ao servidor enquanto a pessoa digita.
+document.querySelectorAll('[data-busca-cliente], [data-busca-usuario]').forEach((bloco) => {
     const escolhido = bloco.querySelector('input[type="hidden"]');
     const texto = bloco.querySelector('input[type="search"]');
     const lista = bloco.querySelector('[role="listbox"]');
@@ -81,7 +81,7 @@ document.querySelectorAll('[data-busca-cliente]').forEach((bloco) => {
         });
 
         if (!itens.length) {
-            itens.push(linha('Nenhum cliente encontrado.', 'list-group-item text-body-secondary'));
+            itens.push(linha(bloco.dataset.vazio ?? 'Nenhum cliente encontrado.', 'list-group-item text-body-secondary'));
         }
 
         lista.replaceChildren(...itens);

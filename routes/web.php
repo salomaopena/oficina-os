@@ -4,9 +4,13 @@ use App\Http\Controllers\Auth\EsqueciSenhaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\BuscarClientesController;
+use App\Http\Controllers\BuscarUsuariosController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EspecialidadeController;
+use App\Http\Controllers\HabilidadeController;
 use App\Http\Controllers\MarcaController;
+use App\Http\Controllers\MecanicoController;
 use App\Http\Controllers\ModeloController;
 use App\Http\Controllers\ModelosDaMarcaController;
 use App\Http\Controllers\OrdemServicoController;
@@ -63,6 +67,11 @@ Route::middleware('auth')->group(function () {
     // Preços e catálogo: só o administrador
     Route::middleware('perfil:ADMIN')->group(function () {
         Route::resource('servicos', ServicoController::class)->except('show');
+        // Antes do resource, senão "buscar" seria lido como o número de um usuário.
+        Route::get('/usuarios/buscar', BuscarUsuariosController::class)->name('usuarios.buscar');
+        Route::resource('mecanicos', MecanicoController::class)->except('show');
+        Route::resource('especialidades', EspecialidadeController::class)->only(['index', 'store', 'destroy']);
+        Route::resource('habilidades', HabilidadeController::class)->only(['index', 'store', 'destroy']);
     });
 
     Route::controller(OrdemServicoController::class)
