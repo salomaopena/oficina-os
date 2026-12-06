@@ -43,6 +43,10 @@
 
     @include('ordens._itens')
 
+    @include('ordens._status')
+
+    @include('ordens._historico')
+
     <div class="d-flex gap-2">
         <a href="{{ route('ordens.index') }}" class="btn btn-outline-secondary">
             <i class="fa-solid fa-arrow-left me-1"></i> Voltar à lista
@@ -53,16 +57,6 @@
                 <i class="fa-solid fa-pen me-1"></i> Editar
             </button>
         @endcan
-
-        {{-- Duas perguntas: esta pessoa PODE? e o status PERMITE? --}}
-        @if ($ordem->status->podeMudarPara(App\Enums\StatusOs::Concluida) && auth()->user()->can('concluir', $ordem))
-            <form method="POST" action="{{ route('ordens.concluir', $ordem) }}">
-                @csrf
-                <button type="submit" class="btn btn-success">
-                    <i class="fa-solid fa-check me-1"></i> Concluir OS
-                </button>
-            </form>
-        @endif
     </div>
 
     @can('update', $ordem)

@@ -65,6 +65,7 @@ class OrdemServicoController extends Controller
             ]);
 
             $ordem->apoio()->sync($request->validated('apoio', []));
+            $ordem->registrarHistorico(null, StatusOs::Pendente, $request->user(), 'Ordem aberta');
 
             return $ordem;
         });
@@ -89,7 +90,7 @@ class OrdemServicoController extends Controller
         Gate::authorize('view', $ordem);
 
         $ordem->load([
-            'cliente.user', 'veiculo.modelo.marca', 'itens.servico',
+            'cliente.user', 'veiculo.modelo.marca', 'itens.servico', 'historico.user',
             'mecanico.user', 'mecanico.especialidade', 'apoio.user', 'apoio.especialidade',
         ]);
 
@@ -102,20 +103,6 @@ class OrdemServicoController extends Controller
                 ->get()
                 ->mapWithKeys(fn (Servico $s) => [$s->id => $s->descricaoParaEscolha()]),
         ]);
-    }
-
-    public function concluir(OrdemServico $ordem): RedirectResponse
-    {
-        Gate::authorize('concluir', $ordem);
-
-        if (! $ordem->status->podeMudarPara(StatusOs::Concluida)) {
-            return back()->with('erro', "Uma ordem com status \"{$ordem->status->rotulo()}\" não pode ser concluída.");
-        }
-
-        // Ainda não gravamos: a mudança de status, com histórico, é a aula 47.
-        return redirect()
-            ->route('ordens.show', $ordem)
-            ->with('sucesso', "OS {$ordem->id} concluída! (simulação)");
     }
 
     /** Mecânicos com conta ativa, no formato [id => nome]. */

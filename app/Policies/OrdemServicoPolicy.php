@@ -39,7 +39,7 @@ class OrdemServicoPolicy
     }
 
     /** Muda o status: o administrador ou o mecânico responsável. */
-    public function concluir(User $user, OrdemServico $ordem): bool
+    public function mudarStatus(User $user, OrdemServico $ordem): bool
     {
         return $user->temPerfil(CodigoPerfil::Admin)
             || $this->ehOMecanicoDa($user, $ordem);

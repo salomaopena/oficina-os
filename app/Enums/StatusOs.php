@@ -29,6 +29,17 @@ enum StatusOs: string
         };
     }
 
+    /** O texto do botão que leva a este status. */
+    public function acao(): string
+    {
+        return match ($this) {
+            self::Pendente => 'Deixar pendente',
+            self::EmAndamento => 'Iniciar serviço',
+            self::Concluida => 'Concluir ordem',
+            self::Cancelada => 'Cancelar ordem',
+        };
+    }
+
     public function icone(): string
     {
         return match ($this) {

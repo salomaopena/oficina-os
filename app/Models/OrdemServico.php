@@ -84,7 +84,7 @@ class OrdemServico extends Model
 
     public function historico(): HasMany
     {
-        return $this->hasMany(HistoricoStatus::class);
+        return $this->hasMany(HistoricoStatus::class)->oldest('id');
     }
 
     /** Só as que ainda podem mudar. */
@@ -123,6 +123,17 @@ class OrdemServico extends Model
                 $q->orWhere('cliente_id', $user->cliente->id);
             }
         });
+    }
+
+    /** Quem fez o quê, e quando. */
+    public function registrarHistorico(?StatusOs $anterior, StatusOs $novo, ?User $quem, ?string $observacao = null): HistoricoStatus
+    {
+        return $this->historico()->create([
+            'user_id' => $quem?->id,
+            'status_anterior' => $anterior,
+            'status_novo' => $novo,
+            'observacao' => $observacao,
+        ]);
     }
 
     /** O total nunca é digitado: é sempre a soma dos itens. */

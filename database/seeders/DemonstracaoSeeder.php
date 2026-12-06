@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\StatusOs;
 use App\Models\Cliente;
 use App\Models\Habilidade;
 use App\Models\Mecanico;
@@ -67,6 +68,14 @@ class DemonstracaoSeeder extends Seeder
             }
 
             $ordem->recalcularTotal();
+
+            // Um histórico coerente com o status sorteado.
+            $atendente = User::firstWhere('email', 'atendente@oficina.test');
+            $ordem->registrarHistorico(null, StatusOs::Pendente, $atendente, 'Ordem aberta');
+
+            if ($ordem->status !== StatusOs::Pendente) {
+                $ordem->registrarHistorico(StatusOs::Pendente, $ordem->status, $ordem->mecanico->user);
+            }
         }
     }
 

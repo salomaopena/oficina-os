@@ -18,6 +18,7 @@ use App\Http\Controllers\ModeloController;
 use App\Http\Controllers\ModelosDaMarcaController;
 use App\Http\Controllers\OrdemServicoController;
 use App\Http\Controllers\ServicoController;
+use App\Http\Controllers\StatusDaOrdemController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VeiculoController;
 use App\Http\Controllers\VeiculosDoClienteController;
@@ -87,6 +88,8 @@ Route::middleware('auth')->group(function () {
         });
     });
 
+    Route::patch('/ordens/{ordem}/status', StatusDaOrdemController::class)->whereNumber('ordem')->name('ordens.status');
+
     // {item} precisa pertencer à {ordem}: o controller confere.
     Route::controller(ItemOsController::class)
         ->prefix('ordens/{ordem}/itens')
@@ -105,6 +108,5 @@ Route::middleware('auth')->group(function () {
             Route::post('/', 'store')->name('store');
             Route::put('/{ordem}', 'update')->whereNumber('ordem')->name('update');
             Route::get('/{ordem}', 'show')->whereNumber('ordem')->name('show');
-            Route::post('/{ordem}/concluir', 'concluir')->whereNumber('ordem')->name('concluir');
         });
 });
