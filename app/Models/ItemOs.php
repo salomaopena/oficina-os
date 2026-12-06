@@ -11,6 +11,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['servico_id', 'quantidade', 'preco_unitario'])]
 class ItemOs extends Model
 {
+    /** Criou, mudou ou apagou um item? O total da ordem é refeito sozinho. */
+    protected static function booted(): void
+    {
+        $recalcular = function (ItemOs $item) {
+            $item->ordemServico()->first()?->recalcularTotal();
+        };
+
+        static::saved($recalcular);
+        static::deleted($recalcular);
+    }
+
+    /** O catálogo hoje cobra um valor diferente do que foi combinado nesta ordem? */
+    public function precoMudou(): bool
+    {
+        return $this->preco_unitario !== $this->servico->preco;
+    }
+
     protected function casts(): array
     {
         return [

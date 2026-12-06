@@ -26,7 +26,12 @@
                     <tr>
                         <td>{{ $item->servico->nome }}</td>
                         <td class="text-end">{{ $item->quantidade }}</td>
-                        <td class="text-end"><x-moeda :valor="$item->preco_unitario" /></td>
+                        <td class="text-end">
+                            <x-moeda :valor="$item->preco_unitario" />
+                            @if (auth()->user()->ehDaEquipe() && $item->precoMudou())
+                                <div class="small text-body-secondary">hoje: <x-moeda :valor="$item->servico->preco" /></div>
+                            @endif
+                        </td>
                         <td class="text-end"><x-moeda :valor="$item->subtotal" /></td>
                         @can('gerenciarItens', $ordem)
                             <td class="text-end">

@@ -15,12 +15,15 @@ class ItemOsController extends Controller
     {
         $servico = Servico::findOrFail($request->validated('servico_id'));
 
-        // ordem_servico_id vem do relacionamento; o preço vem do catálogo, nunca do formulário.
-        $ordem->itens()->create([
+        // Mesmo item pelo mesmo preço? Somamos a quantidade em vez de repetir a linha.
+        $item = $ordem->itens()->firstOrNew([
             'servico_id' => $servico->id,
-            'quantidade' => $request->validated('quantidade'),
+            // O preço vem do catálogo (nunca do formulário) e fica congelado no item.
             'preco_unitario' => $servico->preco,
         ]);
+
+        $item->quantidade = ($item->exists ? $item->quantidade : 0) + $request->integer('quantidade');
+        $item->save();
 
         return back()->with('sucesso', "{$servico->nome} adicionado à ordem.");
     }
