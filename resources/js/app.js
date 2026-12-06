@@ -4,9 +4,13 @@ import './modais';
 import './busca-cliente';
 import '@fontsource-variable/inter';
 
-// O código do quadro só é baixado na página que tem um quadro.
+// O código do quadro e o dos gráficos só são baixados nas páginas que usam.
 if (document.querySelector('[data-quadro]')) {
     import('./quadro');
+}
+
+if (document.querySelector('[data-grafico]')) {
+    import('./graficos');
 }
 
 // Troca entre o tema claro e o escuro e guarda a escolha neste navegador.
@@ -17,6 +21,8 @@ document.querySelectorAll('[data-alternar-tema]').forEach((botao) => {
 
         raiz.dataset.bsTheme = tema;
         localStorage.setItem('tema', tema);
+        // Quem desenha com JavaScript precisa saber que as cores mudaram.
+        document.dispatchEvent(new CustomEvent('tema:mudou'));
     });
 });
 

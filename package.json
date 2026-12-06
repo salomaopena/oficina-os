@@ -20,6 +20,7 @@
         "@fortawesome/fontawesome-free": "^7.3.1",
         "@popperjs/core": "^2.11.8",
         "bootstrap": "^5.3.9",
+        "chart.js": "^4.6.2",
         "sortablejs": "^1.15.7"
     }
 }

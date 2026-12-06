@@ -46,6 +46,8 @@ class DemonstracaoSeeder extends Seeder
         $maria = User::firstWhere('email', 'cliente@oficina.test')->cliente;
         $veiculoDaMaria = $maria->veiculos()->value('id');
 
+        $atendente = User::firstWhere('email', 'atendente@oficina.test');
+
         foreach (range(1, 20) as $i) {
             $dados = ['veiculo_id' => fake()->randomElement(Veiculo::pluck('id')->all())];
 
@@ -55,39 +57,78 @@ class DemonstracaoSeeder extends Seeder
                 $dados['veiculo_id'] = $veiculoDaMaria;
             }
 
-            $ordem = OrdemServico::factory()->create($dados);
+            $ordem = $this->criarOrdem($dados, $servicos, $atendente);
 
-            $this->chamarApoio($ordem, $joao, forcarJoao: in_array($i, [7, 8]));
-
-            foreach (fake()->randomElements($servicos, fake()->numberBetween(1, 3)) as $servico) {
-                $ordem->itens()->create([
-                    'servico_id' => $servico->id,
-                    'quantidade' => fake()->numberBetween(1, 2),
-                    'preco_unitario' => $servico->preco,
-                ]);
+            // Duas ordens para o João aparecerem na fila dele como apoio.
+            if (in_array($i, [7, 8]) && $ordem->mecanico_id !== $joao->id) {
+                $ordem->apoio()->syncWithoutDetaching([$joao->id]);
             }
+        }
 
-            $ordem->recalcularTotal();
+        $this->criarPassado($joao, $maria, $servicos, $atendente);
+    }
 
-            // Um histórico coerente com o status sorteado.
-            $atendente = User::firstWhere('email', 'atendente@oficina.test');
-            $ordem->registrarHistorico(null, StatusOs::Pendente, $atendente, 'Ordem aberta');
+    /** Ordens já concluídas nos meses anteriores, para os gráficos terem o que contar. */
+    private function criarPassado(Mecanico $joao, Cliente $maria, array $servicos, User $atendente): void
+    {
+        // Sem o João e sem a Maria: as telas das contas de teste continuam iguais.
+        $veiculos = Veiculo::whereNotIn('cliente_id', array_filter([$maria->id, $joao->user->cliente?->id]))
+            ->pluck('id')
+            ->all();
+        $mecanicos = Mecanico::whereKeyNot($joao->id)->pluck('id')->all();
 
-            if ($ordem->status !== StatusOs::Pendente) {
-                $ordem->registrarHistorico(StatusOs::Pendente, $ordem->status, $ordem->mecanico->user);
+        // De cinco meses atrás até o mês atual (0).
+        foreach (range(5, 0) as $mesesAtras) {
+            // No mês atual não dá para entrar um carro "amanhã".
+            $ultimoDia = $mesesAtras === 0 ? today()->day - 1 : 20;
+
+            foreach (range(1, fake()->numberBetween(3, 7)) as $i) {
+                $entrada = today()->startOfMonth()->subMonths($mesesAtras)->addDays(fake()->numberBetween(0, $ultimoDia));
+
+                $this->criarOrdem([
+                    'veiculo_id' => fake()->randomElement($veiculos),
+                    'mecanico_id' => fake()->randomElement($mecanicos),
+                    'status' => StatusOs::Concluida,
+                    'data_entrada' => $entrada,
+                    'data_saida' => $entrada->copy()->addDays(fake()->numberBetween(0, 4))->min(today()),
+                ], $servicos, $atendente, semApoio: [$joao->id]);
             }
         }
     }
 
-    /** Um carro com vários problemas chama outros especialistas. */
-    private function chamarApoio(OrdemServico $ordem, Mecanico $joao, bool $forcarJoao): void
+    private function criarOrdem(array $dados, array $servicos, User $atendente, array $semApoio = []): OrdemServico
     {
-        $outros = Mecanico::whereKeyNot($ordem->mecanico_id)->pluck('id');
+        $ordem = OrdemServico::factory()->create($dados);
 
-        $escolhidos = $forcarJoao && $ordem->mecanico_id !== $joao->id
-            ? collect([$joao->id])
-            : (fake()->boolean(35) ? $outros->random(fake()->numberBetween(1, 2))->all() : []);
+        $this->chamarApoio($ordem, $semApoio);
 
-        $ordem->apoio()->sync($escolhidos);
+        foreach (fake()->randomElements($servicos, fake()->numberBetween(1, 3)) as $servico) {
+            $ordem->itens()->create([
+                'servico_id' => $servico->id,
+                'quantidade' => fake()->numberBetween(1, 2),
+                'preco_unitario' => $servico->preco,
+            ]);
+        }
+
+        $ordem->recalcularTotal();
+
+        // Um histórico coerente com o status sorteado.
+        $ordem->registrarHistorico(null, StatusOs::Pendente, $atendente, 'Ordem aberta');
+
+        if ($ordem->status !== StatusOs::Pendente) {
+            $ordem->registrarHistorico(StatusOs::Pendente, $ordem->status, $ordem->mecanico->user);
+        }
+
+        return $ordem;
+    }
+
+    /** Um carro com vários problemas chama outros especialistas. */
+    private function chamarApoio(OrdemServico $ordem, array $naoChamar): void
+    {
+        $outros = Mecanico::whereNotIn('id', [$ordem->mecanico_id, ...$naoChamar])->pluck('id');
+
+        if ($outros->isNotEmpty() && fake()->boolean(35)) {
+            $ordem->apoio()->sync($outros->random(min($outros->count(), fake()->numberBetween(1, 2)))->all());
+        }
     }
 }

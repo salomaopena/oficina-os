@@ -1,0 +1,23 @@
+// Cores dos gráficos, uma versão para cada tema.
+// Conferidas para daltonismo; mesmo assim cada barra tem o nome ao lado.
+:root {
+    --grafico-serie: #257de0;
+    --grafico-pendente: #e07b1a;
+    --grafico-em_andamento: #257de0;
+    --grafico-concluida: #008a5c;
+    --grafico-cancelada: #c2362f;
+}
+
+[data-bs-theme='dark'] {
+    --grafico-serie: #338ced;
+    --grafico-pendente: #d9822b;
+    --grafico-em_andamento: #338ced;
+    --grafico-concluida: #1f9d6c;
+    --grafico-cancelada: #e0544d;
+}
+
+.grafico {
+    // O Chart.js precisa de um pai com altura definida
+    position: relative;
+    height: 260px;
+}

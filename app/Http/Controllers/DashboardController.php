@@ -6,6 +6,7 @@ use App\Enums\CodigoPerfil;
 use App\Enums\StatusOs;
 use App\Models\OrdemServico;
 use App\Models\User;
+use App\Relatorios\Indicadores;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -24,6 +25,9 @@ class DashboardController extends Controller
             'pendentes' => $ordens()->where('status', StatusOs::Pendente)->count(),
             'emAndamento' => $ordens()->where('status', StatusOs::EmAndamento)->count(),
             'faturamento' => $ordens()->where('status', StatusOs::Concluida)->sum('total'),
+            // Os gráficos são da equipe; o de dinheiro, só do administrador.
+            'porStatus' => $usuario->ehDaEquipe() ? Indicadores::ordensPorStatus($usuario) : null,
+            'porMes' => $usuario->can('ver-faturamento') ? Indicadores::faturamentoPorMes() : null,
             // Cada bloco só aparece para quem tem o perfil. Quem tem os dois vê os dois.
             'fila' => $this->filaDoMecanico($usuario),
             'meusCarros' => $this->ordensDoCliente($usuario),

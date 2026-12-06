@@ -18,11 +18,25 @@
         @can('ver-faturamento')
             <div class="col-sm-6 col-xl-3">
                 <x-card-indicador titulo="Faturamento"
-                                  :valor="Number::currency($faturamento, in: 'BRL', locale: 'pt_BR')"
+                                  :valor="Number::currency($faturamento, in: 'BRL', locale: 'pt_BR', precision: 0)"
                                   icone="fa-sack-dollar" cor="success" />
             </div>
         @endcan
     </div>
+
+    @if (! is_null($porStatus))
+        <div class="row g-3 mt-0">
+            @if (! is_null($porMes))
+                <div class="col-xl-7">
+                    <x-grafico tipo="faturamento" titulo="Faturamento dos últimos 6 meses" :dados="$porMes" moeda />
+                </div>
+            @endif
+
+            <div @class(['col-xl-5' => ! is_null($porMes), 'col-xl-8' => is_null($porMes)])>
+                <x-grafico tipo="status" titulo="Ordens por status" :dados="$porStatus" />
+            </div>
+        </div>
+    @endif
 
     @if (! is_null($fila))
         @include('dashboard-partes.fila-mecanico')
