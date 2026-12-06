@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['perfil' => ExigirPerfil::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Quem erra a senha atual não pode ter o que digitou devolvido na página (nem guardado na sessão).
+        $exceptions->dontFlash(['senha_atual']);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
