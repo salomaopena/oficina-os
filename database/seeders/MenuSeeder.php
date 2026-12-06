@@ -19,6 +19,7 @@ class MenuSeeder extends Seeder
         $itens = [
             ['Dashboard', 'fa-gauge-high', 'dashboard', 'dashboard', $todos],
             ['Ordens de serviço', 'fa-clipboard-list', 'ordens.index', 'ordens.*', $todos],
+            ['Clientes', 'fa-address-book', 'clientes.index', 'clientes.*', $equipe],
             ['Marcas', 'fa-tags', 'marcas.index', 'marcas.*', $equipe],
             ['Modelos', 'fa-car-side', 'modelos.index', 'modelos.*', $equipe],
             ['Usuários', 'fa-users-gear', 'usuarios.index', 'usuarios.*', $admin],

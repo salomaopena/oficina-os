@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\EsqueciSenhaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
+use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\ModeloController;
@@ -44,6 +45,7 @@ Route::middleware('auth')->group(function () {
 
     // Cadastros da equipe: administrador e atendente
     Route::middleware('perfil:ADMIN,ATENDENTE')->group(function () {
+        Route::resource('clientes', ClienteController::class);
         // Marcas se cadastram e editam numa janela da própria lista: não há telas create/edit.
         Route::resource('marcas', MarcaController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('modelos', ModeloController::class)->only(['index', 'store', 'update', 'destroy']);

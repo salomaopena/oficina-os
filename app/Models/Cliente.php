@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +15,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Cliente extends Model
 {
     use HasFactory, SoftDeletes;
+
+    /** Procura pelo documento, ou pelo nome/e-mail do usuário ligado ao cliente. */
+    #[Scope]
+    protected function busca(Builder $query, ?string $termo): void
+    {
+        $query->when($termo, fn (Builder $q) => $q->where(
+            fn (Builder $q) => $q->where('documento', 'like', "%{$termo}%")
+                ->orWhereHas('user', fn (Builder $u) => $u->busca($termo))
+        ));
+    }
 
     public function user(): BelongsTo
     {
