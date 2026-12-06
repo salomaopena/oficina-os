@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\TipoMovimentacao;
 use App\Enums\TipoServico;
+use App\Models\Concerns\TemCodigoNaUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,7 +17,7 @@ use Illuminate\Support\Number;
 #[Fillable(['nome', 'descricao', 'tipo', 'preco', 'estoque', 'ativo'])]
 class Servico extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, TemCodigoNaUrl;
 
     /** Peça cadastrada com estoque já nasce com a primeira linha do livro. */
     protected static function booted(): void

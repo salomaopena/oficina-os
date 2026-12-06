@@ -4,7 +4,7 @@
 <div class="mb-3" data-busca-cliente data-url="{{ route('clientes.buscar') }}">
     <label for="{{ $nome }}-texto" class="form-label">{{ $rotulo }}</label>
 
-    <input type="hidden" id="{{ $nome }}" name="{{ $nome }}" value="{{ $cliente?->id }}">
+    <input type="hidden" id="{{ $nome }}" name="{{ $nome }}" value="{{ $cliente?->id }}" data-codigo="{{ $cliente?->getRouteKey() }}">
 
     <div class="position-relative">
         <input type="search" id="{{ $nome }}-texto" value="{{ $cliente?->user->name }}"

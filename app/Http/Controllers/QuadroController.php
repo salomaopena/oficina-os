@@ -6,6 +6,7 @@ use App\Enums\StatusOs;
 use App\Http\Requests\FiltroOrdensRequest;
 use App\Models\Mecanico;
 use App\Models\OrdemServico;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -20,7 +21,7 @@ class QuadroController extends Controller
         Gate::authorize('verQuadro', OrdemServico::class);
 
         $usuario = $request->user();
-        $filtros = $request->safe()->only(['busca', 'mecanico_id']);
+        $filtros = Arr::only($request->filtros(), ['busca', 'mecanico_id']);
 
         $base = function (StatusOs $status) use ($usuario, $filtros) {
             return OrdemServico::visivelPara($usuario)

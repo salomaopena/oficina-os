@@ -1,3 +1,5 @@
+@use('App\Models\Mecanico')
+
 @php
     $podeMover = $colunas->flatMap->ordens->contains(fn ($ordem) => auth()->user()->can('mudarStatus', $ordem));
 @endphp
@@ -17,7 +19,7 @@
             <select name="mecanico_id" class="form-select w-auto" aria-label="Mecânico">
                 <option value="">Todos os mecânicos</option>
                 @foreach ($mecanicos as $id => $nome)
-                    <option value="{{ $id }}" @selected(request('mecanico_id') == $id)>{{ $nome }}</option>
+                    <option value="{{ Mecanico::codigoDe($id) }}" @selected(request('mecanico_id') === Mecanico::codigoDe($id))>{{ $nome }}</option>
                 @endforeach
             </select>
         @endif

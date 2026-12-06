@@ -23,6 +23,7 @@ class BuscarClientesController extends Controller
 
         return response()->json($clientes->map(fn (Cliente $cliente) => [
             'id' => $cliente->id,
+            'codigo' => $cliente->getRouteKey(),
             'nome' => $cliente->user->name,
             'detalhe' => $cliente->documento ?? $cliente->user->email,
         ]));

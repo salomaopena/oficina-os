@@ -71,6 +71,8 @@ document.querySelectorAll('select[data-depende-de]').forEach((filho) => {
 
     pai.addEventListener('change', async () => {
         const paiId = pai.value;
+        // O endereço leva o código cifrado, não o número: ele vem da opção escolhida (ou do campo escondido).
+        const codigo = pai.selectedOptions?.[0]?.dataset.codigo ?? pai.dataset.codigo ?? paiId;
 
         filho.replaceChildren(new Option(vazio, ''));
 
@@ -81,7 +83,7 @@ document.querySelectorAll('select[data-depende-de]').forEach((filho) => {
         filho.disabled = true;
 
         try {
-            const url = filho.dataset.url.replace('__ID__', paiId);
+            const url = filho.dataset.url.replace('__ID__', codigo);
             const resposta = await fetch(url, { headers: { Accept: 'application/json' } });
 
             if (!resposta.ok) {
@@ -92,7 +94,7 @@ document.querySelectorAll('select[data-depende-de]').forEach((filho) => {
 
             // Se a escolha mudou enquanto esperávamos, esta resposta já não serve.
             if (pai.value === paiId) {
-                lista.forEach((item) => filho.add(new Option(item.nome, item.id)));
+                lista.forEach((item) => filho.add(new Option(item.nome, filho.dataset.valor === 'codigo' ? item.codigo : item.id)));
             }
         } catch (erro) {
             console.error(erro);

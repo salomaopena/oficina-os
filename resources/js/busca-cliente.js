@@ -9,12 +9,14 @@ document.querySelectorAll('[data-busca-cliente], [data-busca-usuario]').forEach(
     let espera;
     let pedido;
 
-    function guardar(id) {
+    function guardar(id, codigo) {
         if (escolhido.value === id) {
             return;
         }
 
         escolhido.value = id;
+        // O endereço dos veículos do cliente leva o código cifrado, não o número.
+        escolhido.dataset.codigo = codigo ?? '';
         // Campo escondido não avisa sozinho: avisamos quem depende dele (o veículo).
         escolhido.dispatchEvent(new Event('change'));
     }
@@ -35,7 +37,7 @@ document.querySelectorAll('[data-busca-cliente], [data-busca-usuario]').forEach(
     function selecionar(cliente) {
         texto.value = cliente.nome;
         texto.classList.remove('is-invalid');
-        guardar(String(cliente.id));
+        guardar(String(cliente.id), cliente.codigo);
         fechar();
     }
 

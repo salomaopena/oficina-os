@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Nivel;
+use App\Models\Concerns\TemCodigoNaUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['user_id', 'especialidade_id', 'nivel', 'hora_inicio', 'hora_fim'])]
 class Mecanico extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, TemCodigoNaUrl;
 
     protected function casts(): array
     {

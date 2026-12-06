@@ -14,7 +14,7 @@ it('lança uma peça, tira do estoque e soma no total', function () {
     entrarComo(CodigoPerfil::Atendente);
     $filtro = Servico::factory()->peca(estoque: 10, preco: 45)->create();
 
-    $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $filtro->id, 'quantidade' => 3])
+    $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $filtro->id, 'quantidade' => 3])
         ->assertSessionHasNoErrors();
 
     expect($filtro->fresh()->estoque)->toBe(7)
@@ -25,7 +25,7 @@ it('serviço não tem estoque para gastar', function () {
     entrarComo(CodigoPerfil::Atendente);
     $servico = Servico::factory()->create(['preco' => 80]);
 
-    $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $servico->id, 'quantidade' => 2]);
+    $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $servico->id, 'quantidade' => 2]);
 
     expect($servico->fresh()->estoque)->toBeNull()
         ->and($this->ordem->fresh()->total)->toBe('160.00');
@@ -35,7 +35,7 @@ it('recusa quando falta estoque e não mexe em nada', function () {
     entrarComo(CodigoPerfil::Atendente);
     $pastilha = Servico::factory()->peca(estoque: 2)->create();
 
-    $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $pastilha->id, 'quantidade' => 3])
+    $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $pastilha->id, 'quantidade' => 3])
         ->assertSessionHas('erro');
 
     expect($pastilha->fresh()->estoque)->toBe(2)
@@ -46,7 +46,7 @@ it('usa o preço do catálogo, mesmo que o formulário envie outro', function ()
     entrarComo(CodigoPerfil::Atendente);
     $servico = Servico::factory()->create(['preco' => 100]);
 
-    $this->post("/ordens/{$this->ordem->id}/itens", [
+    $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", [
         'servico_id' => $servico->id, 'quantidade' => 1, 'preco_unitario' => 1,
     ]);
 
@@ -56,7 +56,7 @@ it('usa o preço do catálogo, mesmo que o formulário envie outro', function ()
 it('congela o preço: mudar o catálogo depois não muda a ordem', function () {
     entrarComo(CodigoPerfil::Atendente);
     $servico = Servico::factory()->create(['preco' => 100]);
-    $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $servico->id, 'quantidade' => 1]);
+    $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $servico->id, 'quantidade' => 1]);
 
     $servico->update(['preco' => 999]);
 
@@ -67,8 +67,8 @@ it('soma a quantidade quando o mesmo item é lançado de novo', function () {
     entrarComo(CodigoPerfil::Atendente);
     $servico = Servico::factory()->create();
 
-    $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $servico->id, 'quantidade' => 1]);
-    $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $servico->id, 'quantidade' => 2]);
+    $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $servico->id, 'quantidade' => 1]);
+    $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $servico->id, 'quantidade' => 2]);
 
     expect($this->ordem->itens()->sole()->quantidade)->toBe(3);
 });
@@ -76,10 +76,10 @@ it('soma a quantidade quando o mesmo item é lançado de novo', function () {
 it('devolve a peça ao estoque quando o item é removido', function () {
     entrarComo(CodigoPerfil::Atendente);
     $peca = Servico::factory()->peca(estoque: 10)->create();
-    $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $peca->id, 'quantidade' => 4]);
+    $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $peca->id, 'quantidade' => 4]);
     $item = $this->ordem->itens()->sole();
 
-    $this->delete("/ordens/{$this->ordem->id}/itens/{$item->id}");
+    $this->delete("/ordens/{$this->ordem->getRouteKey()}/itens/{$item->getRouteKey()}");
 
     expect($peca->fresh()->estoque)->toBe(10)
         ->and($this->ordem->fresh()->total)->toBe('0.00');
@@ -92,7 +92,7 @@ it('não apaga o item de OUTRA ordem trocando o número no endereço', function 
     $outra->itens()->create(['servico_id' => $servico->id, 'quantidade' => 1, 'preco_unitario' => 100]);
     $itemDaOutra = $outra->itens()->sole();
 
-    $this->delete("/ordens/{$this->ordem->id}/itens/{$itemDaOutra->id}")->assertNotFound();
+    $this->delete("/ordens/{$this->ordem->getRouteKey()}/itens/{$itemDaOutra->getRouteKey()}")->assertNotFound();
 
     expect($outra->itens()->count())->toBe(1);
 });
@@ -101,7 +101,7 @@ it('valida a quantidade', function (mixed $quantidade) {
     entrarComo(CodigoPerfil::Atendente);
     $servico = Servico::factory()->create();
 
-    $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $servico->id, 'quantidade' => $quantidade])
+    $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $servico->id, 'quantidade' => $quantidade])
         ->assertSessionHasErrors('quantidade');
 })->with(['zero' => 0, 'negativa' => -1, 'texto' => 'abc', 'vazia' => '']);
 
@@ -109,7 +109,7 @@ it('quem pode mexer nos itens', function (CodigoPerfil $perfil, int $resposta) {
     entrarComo($perfil);
     $servico = Servico::factory()->create();
 
-    $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $servico->id, 'quantidade' => 1])
+    $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $servico->id, 'quantidade' => 1])
         ->assertStatus($resposta);
 })->with([
     'administrador' => [CodigoPerfil::Admin, 302],
@@ -123,7 +123,7 @@ it('não lança item em ordem encerrada', function () {
     $servico = Servico::factory()->create();
     $this->ordem->update(['status' => StatusOs::Concluida]);
 
-    $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $servico->id, 'quantidade' => 1])
+    $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $servico->id, 'quantidade' => 1])
         ->assertForbidden();
 
     expect($this->ordem->itens()->count())->toBe(0);
@@ -134,7 +134,7 @@ describe('quem executa o serviço', function () {
         entrarComo(CodigoPerfil::Atendente);
         $servico = Servico::factory()->create();
 
-        $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $servico->id, 'quantidade' => 1])
+        $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $servico->id, 'quantidade' => 1])
             ->assertSessionHasNoErrors();
 
         expect($this->ordem->itens()->sole()->mecanico_id)->toBe($this->ordem->mecanico_id);
@@ -146,7 +146,7 @@ describe('quem executa o serviço', function () {
         $this->ordem->apoio()->attach($apoio->id);
         $servico = Servico::factory()->create();
 
-        $this->post("/ordens/{$this->ordem->id}/itens", [
+        $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", [
             'servico_id' => $servico->id, 'quantidade' => 1, 'mecanico_id' => $apoio->id,
         ])->assertSessionHasNoErrors();
 
@@ -158,7 +158,7 @@ describe('quem executa o serviço', function () {
         $forasteiro = usuarioCom(CodigoPerfil::Mecanico)->mecanico;
         $servico = Servico::factory()->create();
 
-        $this->post("/ordens/{$this->ordem->id}/itens", [
+        $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", [
             'servico_id' => $servico->id, 'quantidade' => 1, 'mecanico_id' => $forasteiro->id,
         ])->assertSessionHasErrors('mecanico_id');
 
@@ -169,7 +169,7 @@ describe('quem executa o serviço', function () {
         entrarComo(CodigoPerfil::Atendente);
         $peca = Servico::factory()->peca(estoque: 5)->create();
 
-        $this->post("/ordens/{$this->ordem->id}/itens", [
+        $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", [
             'servico_id' => $peca->id, 'quantidade' => 1, 'mecanico_id' => $this->ordem->mecanico_id,
         ])->assertSessionHasNoErrors();
 
@@ -181,7 +181,7 @@ describe('quem executa o serviço', function () {
         $apoio = usuarioCom(CodigoPerfil::Mecanico)->mecanico;
         $this->ordem->apoio()->attach($apoio->id);
         $servico = Servico::factory()->create();
-        $url = "/ordens/{$this->ordem->id}/itens";
+        $url = "/ordens/{$this->ordem->getRouteKey()}/itens";
 
         $this->post($url, ['servico_id' => $servico->id, 'quantidade' => 1]);
         $this->post($url, ['servico_id' => $servico->id, 'quantidade' => 2]);
@@ -198,13 +198,13 @@ describe('quem executa o serviço', function () {
             'servico_id' => $servico->id, 'quantidade' => 1, 'preco_unitario' => 50, 'mecanico_id' => $this->ordem->mecanico_id,
         ]);
 
-        $this->actingAs(usuarioCom(CodigoPerfil::Atendente))->get("/ordens/{$this->ordem->id}")
+        $this->actingAs(usuarioCom(CodigoPerfil::Atendente))->get("/ordens/{$this->ordem->getRouteKey()}")
             ->assertSee('Executado por')->assertSee('Executor Exato');
 
         $dono = usuarioCom(CodigoPerfil::Cliente);
         $this->ordem->update(['cliente_id' => $dono->cliente->id]);
 
-        $this->actingAs($dono)->get("/ordens/{$this->ordem->id}")
+        $this->actingAs($dono)->get("/ordens/{$this->ordem->getRouteKey()}")
             ->assertOk()->assertSee('Alinhamento')->assertDontSee('Executado por');
     });
 });

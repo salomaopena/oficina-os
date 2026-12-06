@@ -12,15 +12,15 @@
             <select id="filtro_marca_id" name="marca_id" class="form-select w-auto" aria-label="Marca">
                 <option value="">Todas as marcas</option>
                 @foreach ($marcas as $marca)
-                    <option value="{{ $marca->id }}" @selected(request('marca_id') == $marca->id)>{{ $marca->nome }}</option>
+                    <option value="{{ $marca->getRouteKey() }}" @selected(request('marca_id') === $marca->getRouteKey())>{{ $marca->nome }}</option>
                 @endforeach
             </select>
 
             <select name="modelo_id" class="form-select w-auto" aria-label="Modelo"
-                    data-depende-de="filtro_marca_id" data-url="{{ route('marcas.modelos', '__ID__') }}">
+                    data-depende-de="filtro_marca_id" data-valor="codigo" data-url="{{ route('marcas.modelos', '__ID__') }}">
                 <option value="">Todos os modelos</option>
                 @foreach ($modelosDaMarca as $opcao)
-                    <option value="{{ $opcao->id }}" @selected(request('modelo_id') == $opcao->id)>{{ $opcao->nome }}</option>
+                    <option value="{{ $opcao->getRouteKey() }}" @selected(request('modelo_id') === $opcao->getRouteKey())>{{ $opcao->nome }}</option>
                 @endforeach
             </select>
         </x-busca>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TemCodigoNaUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['marca_id', 'nome'])]
 class Modelo extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, TemCodigoNaUrl;
 
     #[Scope]
     protected function busca(Builder $query, ?string $termo): void

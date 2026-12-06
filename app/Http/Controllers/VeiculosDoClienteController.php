@@ -18,7 +18,7 @@ class VeiculosDoClienteController extends Controller
 
         // Mandamos só o que o <select> precisa: id e nome.
         return response()->json(
-            $veiculos->map(fn (Veiculo $veiculo) => ['id' => $veiculo->id, 'nome' => $veiculo->identificacao])
+            $veiculos->map(fn (Veiculo $veiculo) => ['id' => $veiculo->id, 'codigo' => $veiculo->getRouteKey(), 'nome' => $veiculo->identificacao])
         );
     }
 }

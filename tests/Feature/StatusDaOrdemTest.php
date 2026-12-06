@@ -15,7 +15,7 @@ beforeEach(function () {
 /** Muda o status pelo mesmo endereço que o botão e o quadro usam. */
 function mudar($teste, $ordem, StatusOs $para, ?string $observacao = null)
 {
-    return $teste->patch("/ordens/{$ordem->id}/status", ['status' => $para->value, 'observacao' => $observacao]);
+    return $teste->patch("/ordens/{$ordem->getRouteKey()}/status", ['status' => $para->value, 'observacao' => $observacao]);
 }
 
 /** Dá à ordem um item, para ela poder ser concluída. */
@@ -105,14 +105,14 @@ describe('as regras', function () {
         entrarComo(CodigoPerfil::Admin);
         $ordem = umaOrdem();
 
-        $this->patch("/ordens/{$ordem->id}/status", ['status' => 'voando'])->assertSessionHasErrors('status');
+        $this->patch("/ordens/{$ordem->getRouteKey()}/status", ['status' => 'voando'])->assertSessionHasErrors('status');
     });
 
     it('devolve as peças ao estoque ao cancelar', function () {
         entrarComo(CodigoPerfil::Admin);
         $pastilha = Servico::factory()->peca(estoque: 10)->create();
         $ordem = umaOrdem();
-        $this->post("/ordens/{$ordem->id}/itens", ['servico_id' => $pastilha->id, 'quantidade' => 4]);
+        $this->post("/ordens/{$ordem->getRouteKey()}/itens", ['servico_id' => $pastilha->id, 'quantidade' => 4]);
         expect($pastilha->fresh()->estoque)->toBe(6);
 
         mudar($this, $ordem, StatusOs::Cancelada, 'Sem orçamento');
@@ -176,7 +176,7 @@ describe('o quadro Kanban (pede JSON)', function () {
         entrarComo(CodigoPerfil::Admin);
         $ordem = umaOrdem();
 
-        $this->patchJson("/ordens/{$ordem->id}/status", ['status' => 'em_andamento'])
+        $this->patchJson("/ordens/{$ordem->getRouteKey()}/status", ['status' => 'em_andamento'])
             ->assertOk()
             ->assertJsonStructure(['message', 'cartao']);
     });
@@ -185,7 +185,7 @@ describe('o quadro Kanban (pede JSON)', function () {
         entrarComo(CodigoPerfil::Admin);
         $ordem = umaOrdem(['status' => StatusOs::EmAndamento]);
 
-        $this->patchJson("/ordens/{$ordem->id}/status", ['status' => 'concluida'])
+        $this->patchJson("/ordens/{$ordem->getRouteKey()}/status", ['status' => 'concluida'])
             ->assertUnprocessable()
             ->assertJsonPath('message', 'Lance ao menos um serviço ou peça antes de concluir.');
     });
@@ -194,6 +194,6 @@ describe('o quadro Kanban (pede JSON)', function () {
         entrarComo(CodigoPerfil::Atendente);
         $ordem = umaOrdem();
 
-        $this->patchJson("/ordens/{$ordem->id}/status", ['status' => 'em_andamento'])->assertForbidden();
+        $this->patchJson("/ordens/{$ordem->getRouteKey()}/status", ['status' => 'em_andamento'])->assertForbidden();
     });
 });

@@ -23,7 +23,7 @@ class OrdemServicoController extends Controller
     public function index(FiltroOrdensRequest $request): View
     {
         $usuario = $request->user();
-        $filtros = $request->validated();
+        $filtros = $request->filtros();
 
         // Sempre partindo do que a pessoa PODE ver. Os filtros só diminuem.
         $base = fn (array $filtros) => OrdemServico::visivelPara($usuario)->filtrar($filtros);
@@ -54,7 +54,7 @@ class OrdemServicoController extends Controller
         Gate::authorize('create', OrdemServico::class);
 
         // Vindo da página de um veículo, cliente e carro já chegam escolhidos.
-        $veiculo = Veiculo::find($request->integer('veiculo_id'));
+        $veiculo = Veiculo::find(Veiculo::numeroDoCodigo($request->query('veiculo_id')));
         $clienteId = (int) old('cliente_id', $veiculo?->cliente_id);
 
         return view('ordens.create', [

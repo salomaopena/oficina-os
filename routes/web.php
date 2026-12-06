@@ -69,7 +69,7 @@ Route::middleware('auth')->group(function () {
 
     // Cadastros da equipe: administrador e atendente
     Route::middleware('perfil:ADMIN,ATENDENTE')->group(function () {
-        // Antes do resource, senão "buscar" seria lido como o número de um cliente.
+        // Antes do resource, senão "buscar" seria lido como o código de um cliente.
         Route::get('/clientes/buscar', BuscarClientesController::class)->name('clientes.buscar');
         Route::resource('clientes', ClienteController::class);
         Route::get('/clientes/{cliente}/veiculos', VeiculosDoClienteController::class)->name('clientes.veiculos');
@@ -90,14 +90,14 @@ Route::middleware('auth')->group(function () {
 
         Route::controller(EstoqueController::class)->prefix('estoque')->name('estoque.')->group(function () {
             Route::get('/', 'index')->name('index');
-            Route::get('/{servico}', 'show')->whereNumber('servico')->name('show');
-            Route::post('/{servico}/entrada', 'entrada')->whereNumber('servico')->name('entrada');
-            Route::post('/{servico}/ajuste', 'ajuste')->whereNumber('servico')->name('ajuste');
+            Route::get('/{servico}', 'show')->name('show');
+            Route::post('/{servico}/entrada', 'entrada')->name('entrada');
+            Route::post('/{servico}/ajuste', 'ajuste')->name('ajuste');
         });
 
         Route::resource('usuarios', UsuarioController::class)->except('show');
         Route::resource('servicos', ServicoController::class)->except('show');
-        // Antes do resource, senão "buscar" seria lido como o número de um usuário.
+        // Antes do resource, senão "buscar" seria lido como o código de um usuário.
         Route::get('/usuarios/buscar', BuscarUsuariosController::class)->name('usuarios.buscar');
         Route::resource('mecanicos', MecanicoController::class)->except('show');
         Route::resource('especialidades', EspecialidadeController::class)->only(['index', 'store', 'destroy']);
@@ -105,18 +105,18 @@ Route::middleware('auth')->group(function () {
 
         Route::controller(LixeiraController::class)->prefix('lixeira')->name('lixeira.')->group(function () {
             Route::get('/{tipo?}', 'index')->name('index');
-            Route::patch('/{tipo}/{id}', 'restaurar')->whereNumber('id')->name('restaurar');
+            Route::patch('/{tipo}/{codigo}', 'restaurar')->name('restaurar');
         });
     });
 
     // O nome não começa com "ordens." para o menu não marcar os dois itens.
     Route::get('/ordens/quadro', QuadroController::class)->name('quadro');
 
-    Route::get('/ordens/{ordem}/pdf', OrdemPdfController::class)->whereNumber('ordem')->name('ordens.pdf');
+    Route::get('/ordens/{ordem}/pdf', OrdemPdfController::class)->name('ordens.pdf');
 
-    Route::patch('/ordens/{ordem}/status', StatusDaOrdemController::class)->whereNumber('ordem')->name('ordens.status');
+    Route::patch('/ordens/{ordem}/status', StatusDaOrdemController::class)->name('ordens.status');
 
-    Route::post('/ordens/{ordem}/anotacoes', AnotacaoController::class)->whereNumber('ordem')->name('ordens.anotacoes');
+    Route::post('/ordens/{ordem}/anotacoes', AnotacaoController::class)->name('ordens.anotacoes');
 
     // {item} precisa pertencer à {ordem}: o controller confere.
     Route::controller(ItemOsController::class)
@@ -124,7 +124,7 @@ Route::middleware('auth')->group(function () {
         ->name('ordens.itens.')
         ->group(function () {
             Route::post('/', 'store')->name('store');
-            Route::delete('/{item}', 'destroy')->whereNumber('item')->name('destroy');
+            Route::delete('/{item}', 'destroy')->name('destroy');
         });
 
     Route::controller(PagamentoController::class)
@@ -132,7 +132,7 @@ Route::middleware('auth')->group(function () {
         ->name('ordens.pagamentos.')
         ->group(function () {
             Route::post('/', 'store')->name('store');
-            Route::delete('/{pagamento}', 'destroy')->whereNumber('pagamento')->name('destroy');
+            Route::delete('/{pagamento}', 'destroy')->name('destroy');
         });
 
     Route::controller(OrdemServicoController::class)
@@ -142,7 +142,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/nova', 'create')->name('create');
             Route::post('/', 'store')->name('store');
-            Route::put('/{ordem}', 'update')->whereNumber('ordem')->name('update');
-            Route::get('/{ordem}', 'show')->whereNumber('ordem')->name('show');
+            Route::put('/{ordem}', 'update')->name('update');
+            Route::get('/{ordem}', 'show')->name('show');
         });
 });

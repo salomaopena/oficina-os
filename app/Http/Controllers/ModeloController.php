@@ -15,10 +15,14 @@ class ModeloController extends Controller
 {
     public function index(Request $request): View
     {
+        // O endereço leva os códigos cifrados da marca e do modelo.
+        $marcaId = Marca::numeroDoCodigo($request->query('marca_id'));
+        $modeloId = Modelo::numeroDoCodigo($request->query('modelo_id'));
+
         $modelos = Modelo::with('marca')
             ->withCount('veiculos')
-            ->when($request->integer('marca_id'), fn (Builder $q, int $id) => $q->where('marca_id', $id))
-            ->when($request->integer('modelo_id'), fn (Builder $q, int $id) => $q->whereKey($id))
+            ->when($marcaId, fn (Builder $q, int $id) => $q->where('marca_id', $id))
+            ->when($modeloId, fn (Builder $q, int $id) => $q->whereKey($id))
             ->busca($request->query('busca'))
             ->orderBy(Marca::select('nome')->whereColumn('marcas.id', 'modelos.marca_id'))
             ->orderBy('nome')
@@ -28,7 +32,7 @@ class ModeloController extends Controller
         return view('modelos.index', [
             'modelos' => $modelos,
             'marcas' => $this->marcas(),
-            'modelosDaMarca' => $this->modelosDa($request->integer('marca_id')),
+            'modelosDaMarca' => $this->modelosDa($marcaId ?? 0),
         ]);
     }
 

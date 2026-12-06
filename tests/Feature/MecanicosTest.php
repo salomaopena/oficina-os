@@ -63,7 +63,7 @@ describe('excluir mecânico', function () {
     it('recusa quem é responsável por uma ordem aberta', function () {
         $ordem = umaOrdem();
 
-        $this->delete("/mecanicos/{$ordem->mecanico_id}")->assertSessionHas('erro');
+        $this->delete("/mecanicos/{$ordem->mecanico->getRouteKey()}")->assertSessionHas('erro');
 
         expect(Mecanico::find($ordem->mecanico_id))->not->toBeNull();
     });
@@ -72,7 +72,7 @@ describe('excluir mecânico', function () {
         $apoio = usuarioCom(CodigoPerfil::Mecanico)->mecanico;
         umaOrdem()->apoio()->attach($apoio->id);
 
-        $this->delete("/mecanicos/{$apoio->id}")->assertSessionHas('erro');
+        $this->delete("/mecanicos/{$apoio->getRouteKey()}")->assertSessionHas('erro');
 
         expect(Mecanico::find($apoio->id))->not->toBeNull();
     });
@@ -81,7 +81,7 @@ describe('excluir mecânico', function () {
         $apoio = usuarioCom(CodigoPerfil::Mecanico)->mecanico;
         umaOrdem(['status' => StatusOs::Concluida, 'data_saida' => today()])->apoio()->attach($apoio->id);
 
-        $this->delete("/mecanicos/{$apoio->id}")->assertSessionHas('sucesso');
+        $this->delete("/mecanicos/{$apoio->getRouteKey()}")->assertSessionHas('sucesso');
 
         expect(Mecanico::find($apoio->id))->toBeNull();
     });

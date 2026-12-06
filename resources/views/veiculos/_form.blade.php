@@ -6,7 +6,8 @@
     </div>
 
     <div class="col-md-6">
-        <x-selecao nome="marca_id" rotulo="Marca" :opcoes="$marcas" :valor="$marcaId ?: null" />
+        <x-selecao nome="marca_id" rotulo="Marca" :opcoes="$marcas" :valor="$marcaId ?: null"
+                   :codigos="$marcas->mapWithKeys(fn ($nome, $id) => [$id => \App\Models\Marca::codigoDe($id)])" />
     </div>
     <div class="col-md-6">
         <x-selecao nome="modelo_id" rotulo="Modelo" :opcoes="$modelos" :valor="$veiculo->modelo_id"

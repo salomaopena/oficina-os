@@ -24,7 +24,7 @@ function ordemDe(float $total, array $dados = []): OrdemServico
 /** Envia o formulário de pagamento, com valores razoáveis que o teste pode trocar. */
 function receber($teste, OrdemServico $ordem, array $dados = [])
 {
-    return $teste->post("/ordens/{$ordem->id}/pagamentos", [
+    return $teste->post("/ordens/{$ordem->getRouteKey()}/pagamentos", [
         'valor' => '50,00', 'forma' => 'pix', 'pago_em' => today()->toDateString(), ...$dados,
     ]);
 }
@@ -118,7 +118,7 @@ describe('estornar', function () {
         receber($this, $ordem, ['valor' => '100,00']);
         $pagamento = $ordem->pagamentos()->sole();
 
-        $this->delete("/ordens/{$ordem->id}/pagamentos/{$pagamento->id}")->assertSessionHas('sucesso');
+        $this->delete("/ordens/{$ordem->getRouteKey()}/pagamentos/{$pagamento->getRouteKey()}")->assertSessionHas('sucesso');
 
         $ordem->refresh();
 
@@ -133,7 +133,7 @@ describe('estornar', function () {
         receber($this, $ordem);
         $pagamento = $ordem->pagamentos()->sole();
 
-        $this->delete("/ordens/{$ordem->id}/pagamentos/{$pagamento->id}")->assertForbidden();
+        $this->delete("/ordens/{$ordem->getRouteKey()}/pagamentos/{$pagamento->getRouteKey()}")->assertForbidden();
 
         expect($ordem->pagamentos()->count())->toBe(1);
     });
@@ -145,7 +145,7 @@ describe('estornar', function () {
         receber($this, $outra);
         $daOutra = $outra->pagamentos()->sole();
 
-        $this->delete("/ordens/{$minha->id}/pagamentos/{$daOutra->id}")->assertNotFound();
+        $this->delete("/ordens/{$minha->getRouteKey()}/pagamentos/{$daOutra->getRouteKey()}")->assertNotFound();
 
         expect($outra->pagamentos()->count())->toBe(1);
     });
@@ -157,14 +157,14 @@ describe('o dinheiro protege a ordem', function () {
         $ordem = ordemDe(100);
         receber($this, $ordem);
 
-        $this->patch("/ordens/{$ordem->id}/status", ['status' => 'cancelada', 'observacao' => 'Desistiu'])
+        $this->patch("/ordens/{$ordem->getRouteKey()}/status", ['status' => 'cancelada', 'observacao' => 'Desistiu'])
             ->assertSessionHas('erro');
 
         expect($ordem->fresh()->status)->toBe(StatusOs::Pendente);
 
         // Estornado o pagamento, cancelar volta a ser possível.
-        $this->delete("/ordens/{$ordem->id}/pagamentos/{$ordem->pagamentos()->sole()->id}");
-        $this->patch("/ordens/{$ordem->id}/status", ['status' => 'cancelada', 'observacao' => 'Desistiu'])
+        $this->delete("/ordens/{$ordem->getRouteKey()}/pagamentos/{$ordem->pagamentos()->sole()->getRouteKey()}");
+        $this->patch("/ordens/{$ordem->getRouteKey()}/status", ['status' => 'cancelada', 'observacao' => 'Desistiu'])
             ->assertSessionHasNoErrors();
 
         expect($ordem->fresh()->status)->toBe(StatusOs::Cancelada);
@@ -175,7 +175,7 @@ describe('o dinheiro protege a ordem', function () {
         $ordem = ordemDe(100);
         receber($this, $ordem, ['valor' => '80,00']);
 
-        $this->delete("/ordens/{$ordem->id}/itens/{$ordem->itens()->sole()->id}")->assertSessionHas('erro');
+        $this->delete("/ordens/{$ordem->getRouteKey()}/itens/{$ordem->itens()->sole()->getRouteKey()}")->assertSessionHas('erro');
 
         expect($ordem->itens()->count())->toBe(1);
     });
@@ -189,7 +189,7 @@ describe('quem vê o dinheiro', function () {
         $this->actingAs($atendente);
         receber($this, $ordem);
 
-        $this->get("/ordens/{$ordem->id}")->assertSee('Pagamentos')->assertSee('recebido por Recebedora Rita');
+        $this->get("/ordens/{$ordem->getRouteKey()}")->assertSee('Pagamentos')->assertSee('recebido por Recebedora Rita');
         $this->get('/ordens')->assertSee('Parcial');
     });
 
@@ -201,7 +201,7 @@ describe('quem vê o dinheiro', function () {
             'user_id' => usuarioCom(CodigoPerfil::Atendente)->id, 'valor' => 40, 'forma' => 'pix', 'pago_em' => today(),
         ]);
 
-        $this->actingAs($dono)->get("/ordens/{$ordem->id}")
+        $this->actingAs($dono)->get("/ordens/{$ordem->getRouteKey()}")
             ->assertOk()->assertSee('Pagamentos')->assertDontSee('recebido por')
             ->assertDontSee('Receber')->assertDontSee('Estornar');
     });
@@ -210,6 +210,6 @@ describe('quem vê o dinheiro', function () {
         $mecanico = usuarioCom(CodigoPerfil::Mecanico);
         $ordem = ordemDe(100, ['mecanico_id' => $mecanico->mecanico->id]);
 
-        $this->actingAs($mecanico)->get("/ordens/{$ordem->id}")->assertOk()->assertDontSee('Pagamentos');
+        $this->actingAs($mecanico)->get("/ordens/{$ordem->getRouteKey()}")->assertOk()->assertDontSee('Pagamentos');
     });
 });

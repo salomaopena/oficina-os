@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TemCodigoNaUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['servico_id', 'mecanico_id', 'quantidade', 'preco_unitario'])]
 class ItemOs extends Model
 {
+    use TemCodigoNaUrl;
+
     /** Criou, mudou ou apagou um item? O total da ordem é refeito sozinho. */
     protected static function booted(): void
     {

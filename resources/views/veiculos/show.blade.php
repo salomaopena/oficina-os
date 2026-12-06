@@ -35,7 +35,7 @@
             Ordens de serviço
             @can('create', App\Models\OrdemServico::class)
                 @if ($veiculo->ativo && ! $veiculo->trashed())
-                    <a href="{{ route('ordens.create', ['veiculo_id' => $veiculo->id]) }}" class="btn btn-sm btn-primary">
+                    <a href="{{ route('ordens.create', ['veiculo_id' => $veiculo->getRouteKey()]) }}" class="btn btn-sm btn-primary">
                         <i class="fa-solid fa-plus me-1"></i> Abrir ordem
                     </a>
                 @endif

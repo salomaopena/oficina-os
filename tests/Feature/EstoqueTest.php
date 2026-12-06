@@ -22,7 +22,7 @@ describe('o livro acompanha as ordens', function () {
         $atendente = entrarComo(CodigoPerfil::Atendente);
         $peca = Servico::factory()->peca(estoque: 10)->create();
 
-        $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $peca->id, 'quantidade' => 3]);
+        $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $peca->id, 'quantidade' => 3]);
 
         $linha = $peca->movimentacoes()->latest('id')->first();
 
@@ -37,9 +37,9 @@ describe('o livro acompanha as ordens', function () {
     it('remover o item anota a devolução', function () {
         entrarComo(CodigoPerfil::Atendente);
         $peca = Servico::factory()->peca(estoque: 10)->create();
-        $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $peca->id, 'quantidade' => 4]);
+        $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $peca->id, 'quantidade' => 4]);
 
-        $this->delete("/ordens/{$this->ordem->id}/itens/{$this->ordem->itens()->sole()->id}");
+        $this->delete("/ordens/{$this->ordem->getRouteKey()}/itens/{$this->ordem->itens()->sole()->getRouteKey()}");
 
         expect($peca->movimentacoes()->latest('id')->first())->tipo->toBe(TipoMovimentacao::Devolucao)->quantidade->toBe(4)
             ->and($peca->fresh()->estoque)->toBe(10)
@@ -50,10 +50,10 @@ describe('o livro acompanha as ordens', function () {
         entrarComo(CodigoPerfil::Admin);
         $a = Servico::factory()->peca(estoque: 5)->create();
         $b = Servico::factory()->peca(estoque: 8)->create();
-        $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $a->id, 'quantidade' => 2]);
-        $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $b->id, 'quantidade' => 3]);
+        $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $a->id, 'quantidade' => 2]);
+        $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $b->id, 'quantidade' => 3]);
 
-        $this->patch("/ordens/{$this->ordem->id}/status", ['status' => 'cancelada', 'observacao' => 'Desistiu'])
+        $this->patch("/ordens/{$this->ordem->getRouteKey()}/status", ['status' => 'cancelada', 'observacao' => 'Desistiu'])
             ->assertSessionHasNoErrors();
 
         expect($a->fresh()->estoque)->toBe(5)
@@ -68,7 +68,7 @@ describe('o livro acompanha as ordens', function () {
         $peca = Servico::factory()->peca(estoque: 2)->create();
         $linhasAntes = MovimentacaoEstoque::count();
 
-        $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $peca->id, 'quantidade' => 3])
+        $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $peca->id, 'quantidade' => 3])
             ->assertSessionHas('erro');
 
         expect(MovimentacaoEstoque::count())->toBe($linhasAntes)->and($peca->fresh()->estoque)->toBe(2);
@@ -78,7 +78,7 @@ describe('o livro acompanha as ordens', function () {
         entrarComo(CodigoPerfil::Atendente);
         $servico = Servico::factory()->create();
 
-        $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $servico->id, 'quantidade' => 1]);
+        $this->post("/ordens/{$this->ordem->getRouteKey()}/itens", ['servico_id' => $servico->id, 'quantidade' => 1]);
 
         expect(MovimentacaoEstoque::count())->toBe(0);
     });
@@ -100,7 +100,7 @@ describe('o cadastro da peça', function () {
         entrarComo(CodigoPerfil::Admin);
         $peca = Servico::factory()->peca(estoque: 10)->create();
 
-        $this->put("/servicos/{$peca->id}", [
+        $this->put("/servicos/{$peca->getRouteKey()}", [
             'nome' => $peca->nome, 'tipo' => 'peca', 'preco' => '60,00', 'estoque' => 999, 'ativo' => 1,
         ])->assertSessionHasNoErrors();
 
@@ -113,7 +113,7 @@ describe('entrada de compra', function () {
         $admin = entrarComo(CodigoPerfil::Admin);
         $peca = Servico::factory()->peca(estoque: 5)->create();
 
-        $this->post("/estoque/{$peca->id}/entrada", ['quantidade' => 20, 'observacao' => 'NF 123'])
+        $this->post("/estoque/{$peca->getRouteKey()}/entrada", ['quantidade' => 20, 'observacao' => 'NF 123'])
             ->assertSessionHasNoErrors();
 
         expect($peca->fresh()->estoque)->toBe(25)
@@ -126,7 +126,7 @@ describe('entrada de compra', function () {
         entrarComo(CodigoPerfil::Admin);
         $peca = Servico::factory()->peca(estoque: 5)->create();
 
-        $this->post("/estoque/{$peca->id}/entrada", ['quantidade' => $quantidade])->assertSessionHasErrors('quantidade');
+        $this->post("/estoque/{$peca->getRouteKey()}/entrada", ['quantidade' => $quantidade])->assertSessionHasErrors('quantidade');
 
         expect($peca->fresh()->estoque)->toBe(5);
     })->with([0, -3, 'muitas', 1.5, '']);
@@ -135,7 +135,7 @@ describe('entrada de compra', function () {
         entrarComo(CodigoPerfil::Admin);
         $servico = Servico::factory()->create();
 
-        $this->post("/estoque/{$servico->id}/entrada", ['quantidade' => 5])->assertSessionHas('erro');
+        $this->post("/estoque/{$servico->getRouteKey()}/entrada", ['quantidade' => 5])->assertSessionHas('erro');
 
         expect(MovimentacaoEstoque::count())->toBe(0);
     });
@@ -146,7 +146,7 @@ describe('contagem física', function () {
         entrarComo(CodigoPerfil::Admin);
         $peca = Servico::factory()->peca(estoque: 10)->create();
 
-        $this->post("/estoque/{$peca->id}/ajuste", ['contado' => $contado, 'motivo' => 'Inventário de dezembro'])
+        $this->post("/estoque/{$peca->getRouteKey()}/ajuste", ['contado' => $contado, 'motivo' => 'Inventário de dezembro'])
             ->assertSessionHasNoErrors();
 
         expect($peca->fresh()->estoque)->toBe($contado)
@@ -163,7 +163,7 @@ describe('contagem física', function () {
         $peca = Servico::factory()->peca(estoque: 10)->create();
         $antes = $peca->movimentacoes()->count();
 
-        $this->post("/estoque/{$peca->id}/ajuste", ['contado' => 10, 'motivo' => 'Conferência'])->assertSessionHas('sucesso');
+        $this->post("/estoque/{$peca->getRouteKey()}/ajuste", ['contado' => 10, 'motivo' => 'Conferência'])->assertSessionHas('sucesso');
 
         expect($peca->movimentacoes()->count())->toBe($antes);
     });
@@ -172,7 +172,7 @@ describe('contagem física', function () {
         entrarComo(CodigoPerfil::Admin);
         $peca = Servico::factory()->peca(estoque: 10)->create();
 
-        $this->post("/estoque/{$peca->id}/ajuste", $dados)->assertSessionHasErrors($campo);
+        $this->post("/estoque/{$peca->getRouteKey()}/ajuste", $dados)->assertSessionHasErrors($campo);
 
         expect($peca->fresh()->estoque)->toBe(10);
     })->with([
@@ -209,7 +209,7 @@ describe('quem mexe no estoque', function () {
         entrarComo($perfil);
         $peca = Servico::factory()->peca(estoque: 10)->create();
 
-        $this->{$metodo}(str_replace('{id}', $peca->id, $caminho), $dados)->assertForbidden();
+        $this->{$metodo}(str_replace('{id}', $peca->getRouteKey(), $caminho), $dados)->assertForbidden();
 
         expect($peca->fresh()->estoque)->toBe(10);
     })->with([CodigoPerfil::Atendente, CodigoPerfil::Mecanico, CodigoPerfil::Cliente])
@@ -226,12 +226,12 @@ describe('quem mexe no estoque', function () {
         Servico::factory()->create(['nome' => 'Alinhamento da direção']);
 
         $this->get('/estoque')->assertOk()->assertSee('Vela de ignição')->assertDontSee('Alinhamento da direção');
-        $this->get("/estoque/{$peca->id}")->assertOk()->assertSee('Saldo inicial')->assertSee('+7');
+        $this->get("/estoque/{$peca->getRouteKey()}")->assertOk()->assertSee('Saldo inicial')->assertSee('+7');
     });
 
     it('o histórico de um serviço não existe', function () {
         entrarComo(CodigoPerfil::Admin);
 
-        $this->get('/estoque/'.Servico::factory()->create()->id)->assertNotFound();
+        $this->get('/estoque/'.Servico::factory()->create()->getRouteKey())->assertNotFound();
     });
 });

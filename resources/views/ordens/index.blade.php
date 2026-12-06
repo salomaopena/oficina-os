@@ -1,4 +1,5 @@
 @use('App\Enums\StatusOs')
+@use('App\Models\Mecanico')
 
 <x-layout titulo="Ordens de serviço">
     @can('create', App\Models\OrdemServico::class)
@@ -47,7 +48,7 @@
                         <select id="mecanico_id" name="mecanico_id" class="form-select">
                             <option value="">Todos</option>
                             @foreach ($mecanicos as $id => $nome)
-                                <option value="{{ $id }}" @selected(request('mecanico_id') == $id)>{{ $nome }}</option>
+                                <option value="{{ Mecanico::codigoDe($id) }}" @selected(request('mecanico_id') === Mecanico::codigoDe($id))>{{ $nome }}</option>
                             @endforeach
                         </select>
                     </div>

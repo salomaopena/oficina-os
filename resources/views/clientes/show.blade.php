@@ -23,7 +23,7 @@
         <div class="card-header d-flex justify-content-between align-items-center">
             Veículos
             @can('create', App\Models\Veiculo::class)
-                <a href="{{ route('veiculos.create', ['cliente_id' => $cliente->id]) }}" class="btn btn-sm btn-primary">
+                <a href="{{ route('veiculos.create', ['cliente_id' => $cliente->getRouteKey()]) }}" class="btn btn-sm btn-primary">
                     <i class="fa-solid fa-plus me-1"></i> Novo veículo
                 </a>
             @endcan

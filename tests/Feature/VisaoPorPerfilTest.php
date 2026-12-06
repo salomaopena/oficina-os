@@ -26,15 +26,15 @@ describe('o cliente', function () {
     it('abre a própria ordem, mas não a dos outros', function () {
         $this->actingAs($this->dono);
 
-        $this->get("/ordens/{$this->minhaOrdem->id}")->assertOk();
-        $this->get("/ordens/{$this->outraOrdem->id}")->assertForbidden();
+        $this->get("/ordens/{$this->minhaOrdem->getRouteKey()}")->assertOk();
+        $this->get("/ordens/{$this->outraOrdem->getRouteKey()}")->assertForbidden();
     });
 
     it('não vê as anotações internas, nem no código da página', function () {
         $this->actingAs(usuarioCom(CodigoPerfil::Admin))
-            ->post("/ordens/{$this->minhaOrdem->id}/anotacoes", ['anotacao' => 'Cliente reclama de tudo']);
+            ->post("/ordens/{$this->minhaOrdem->getRouteKey()}/anotacoes", ['anotacao' => 'Cliente reclama de tudo']);
 
-        $this->actingAs($this->dono)->get("/ordens/{$this->minhaOrdem->id}")
+        $this->actingAs($this->dono)->get("/ordens/{$this->minhaOrdem->getRouteKey()}")
             ->assertOk()
             ->assertDontSee('Cliente reclama de tudo')
             ->assertDontSee('Anotar');
@@ -55,8 +55,8 @@ describe('o mecânico', function () {
             ->assertDontSee('ZZZ9Z99')
             ->assertDontSee('AAA1A11');
 
-        $this->get("/ordens/{$this->outraOrdem->id}")->assertForbidden();
-        $this->get("/ordens/{$minha->id}")->assertOk();
+        $this->get("/ordens/{$this->outraOrdem->getRouteKey()}")->assertForbidden();
+        $this->get("/ordens/{$minha->getRouteKey()}")->assertOk();
     });
 
     it('também vê as ordens em que está como apoio', function () {
@@ -68,8 +68,8 @@ describe('o mecânico', function () {
             ->assertSee('APO1A11')
             ->assertDontSee('ZZZ9Z99');
 
-        $this->get("/ordens/{$apoio->id}")->assertOk();
-        $this->get("/ordens/{$this->outraOrdem->id}")->assertForbidden();
+        $this->get("/ordens/{$apoio->getRouteKey()}")->assertOk();
+        $this->get("/ordens/{$this->outraOrdem->getRouteKey()}")->assertForbidden();
         $this->get('/ordens/quadro')->assertOk()->assertSee('APO1A11')->assertDontSee('ZZZ9Z99');
     });
 
@@ -77,10 +77,10 @@ describe('o mecânico', function () {
         $mecanico = usuarioCom(CodigoPerfil::Mecanico);
         $ordem = umaOrdem(['mecanico_id' => $mecanico->mecanico->id]);
 
-        $this->actingAs($mecanico)->post("/ordens/{$ordem->id}/anotacoes", ['anotacao' => 'Peça pedida'])
+        $this->actingAs($mecanico)->post("/ordens/{$ordem->getRouteKey()}/anotacoes", ['anotacao' => 'Peça pedida'])
             ->assertSessionHasNoErrors();
 
-        $this->get("/ordens/{$ordem->id}")->assertSee('Peça pedida');
+        $this->get("/ordens/{$ordem->getRouteKey()}")->assertSee('Peça pedida');
     });
 });
 
@@ -100,7 +100,7 @@ describe('a equipe', function () {
 
     it('a anotação exige texto e tem limite', function (string $texto) {
         $this->actingAs(usuarioCom(CodigoPerfil::Admin))
-            ->post("/ordens/{$this->minhaOrdem->id}/anotacoes", ['anotacao' => $texto])
+            ->post("/ordens/{$this->minhaOrdem->getRouteKey()}/anotacoes", ['anotacao' => $texto])
             ->assertSessionHasErrors('anotacao');
     })->with(['vazia' => '', 'comprida demais' => str_repeat('a', 256)]);
 });

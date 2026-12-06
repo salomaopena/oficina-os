@@ -22,8 +22,12 @@ class LixeiraController extends Controller
         return view('lixeira.index', compact('tipo', 'itens'));
     }
 
-    public function restaurar(ItemLixeira $tipo, int $id): RedirectResponse
+    public function restaurar(ItemLixeira $tipo, string $codigo): RedirectResponse
     {
+        // O endereço leva o código cifrado do item, não o número.
+        $id = $tipo->classe()::numeroDoCodigo($codigo);
+        abort_if($id === null, 404);
+
         $item = $tipo->classe()::onlyTrashed()->with($tipo->relacoes())->findOrFail($id);
 
         if ($impedimento = $tipo->impedimento($item)) {

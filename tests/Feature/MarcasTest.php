@@ -55,7 +55,7 @@ it('edita sem acusar o próprio nome como repetido', function () {
     entrarComo(CodigoPerfil::Atendente);
     $marca = Marca::create(['nome' => 'Fiat']);
 
-    $this->put("/marcas/{$marca->id}", ['nome' => 'Fiat'])->assertSessionHasNoErrors();
+    $this->put("/marcas/{$marca->getRouteKey()}", ['nome' => 'Fiat'])->assertSessionHasNoErrors();
 });
 
 it('não exclui marca que tem modelos', function () {
@@ -63,7 +63,7 @@ it('não exclui marca que tem modelos', function () {
     $marca = Marca::create(['nome' => 'Fiat']);
     $marca->modelos()->create(['nome' => 'Uno']);
 
-    $this->delete("/marcas/{$marca->id}")->assertSessionHas('erro');
+    $this->delete("/marcas/{$marca->getRouteKey()}")->assertSessionHas('erro');
 
     expect(Marca::count())->toBe(1);
 });

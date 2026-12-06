@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\CodigoPerfil;
 use App\Enums\SituacaoPagamento;
 use App\Enums\StatusOs;
+use App\Models\Concerns\TemCodigoNaUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -21,7 +22,7 @@ use Illuminate\Support\Collection;
 #[Fillable(['cliente_id', 'veiculo_id', 'mecanico_id', 'data_entrada', 'data_saida', 'status', 'observacoes'])]
 class OrdemServico extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, TemCodigoNaUrl;
 
     protected function casts(): array
     {

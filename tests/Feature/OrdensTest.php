@@ -91,7 +91,7 @@ describe('editar uma ordem', function () {
         $ordem = umaOrdem();
         $outro = usuarioCom(CodigoPerfil::Mecanico)->mecanico;
 
-        $this->put("/ordens/{$ordem->id}", ['mecanico_id' => $outro->id, 'observacoes' => 'Novo relato'])
+        $this->put("/ordens/{$ordem->getRouteKey()}", ['mecanico_id' => $outro->id, 'observacoes' => 'Novo relato'])
             ->assertSessionHasNoErrors();
 
         expect($ordem->fresh())->mecanico_id->toBe($outro->id)->observacoes->toBe('Novo relato');
@@ -102,7 +102,7 @@ describe('editar uma ordem', function () {
         $ordem = umaOrdem();
         $clienteOriginal = $ordem->cliente_id;
 
-        $this->put("/ordens/{$ordem->id}", [
+        $this->put("/ordens/{$ordem->getRouteKey()}", [
             'mecanico_id' => $ordem->mecanico_id,
             'cliente_id' => Cliente::factory()->create()->id,
             'status' => 'concluida',
@@ -115,7 +115,7 @@ describe('editar uma ordem', function () {
         entrarComo(CodigoPerfil::Admin);
         $ordem = umaOrdem(['status' => $final, 'data_saida' => today()]);
 
-        $this->put("/ordens/{$ordem->id}", ['mecanico_id' => $ordem->mecanico_id])->assertForbidden();
+        $this->put("/ordens/{$ordem->getRouteKey()}", ['mecanico_id' => $ordem->mecanico_id])->assertForbidden();
     })->with([StatusOs::Concluida, StatusOs::Cancelada]);
 });
 
@@ -186,7 +186,7 @@ describe('a equipe de mecânicos', function () {
         $ordem = umaOrdem();
         $ordem->apoio()->attach([$fica, $sai]);
 
-        $this->put("/ordens/{$ordem->id}", ['mecanico_id' => $ordem->mecanico_id, 'apoio' => [$fica, $entra]])
+        $this->put("/ordens/{$ordem->getRouteKey()}", ['mecanico_id' => $ordem->mecanico_id, 'apoio' => [$fica, $entra]])
             ->assertSessionHasNoErrors();
 
         expect($ordem->apoio()->pluck('mecanicos.id')->sort()->values()->all())->toBe([$fica, $entra]);
@@ -198,7 +198,7 @@ describe('a equipe de mecânicos', function () {
         $ordem->apoio()->attach(variosMecanicos(2));
 
         // Caixa desmarcada não manda o campo: a ausência também é uma resposta.
-        $this->put("/ordens/{$ordem->id}", ['mecanico_id' => $ordem->mecanico_id])->assertSessionHasNoErrors();
+        $this->put("/ordens/{$ordem->getRouteKey()}", ['mecanico_id' => $ordem->mecanico_id])->assertSessionHasNoErrors();
 
         expect($ordem->apoio()->count())->toBe(0);
     });
@@ -209,7 +209,7 @@ describe('a equipe de mecânicos', function () {
         [$apoio] = variosMecanicos(1);
         $ordem->apoio()->attach($apoio);
 
-        $this->put("/ordens/{$ordem->id}", [
+        $this->put("/ordens/{$ordem->getRouteKey()}", [
             'mecanico_id' => $ordem->mecanico_id,
             'observacoes' => 'Relato novo',
             'apoio' => [999999],
@@ -226,7 +226,7 @@ describe('a equipe de mecânicos', function () {
         $apoio->update(['name' => 'Eletricista Eduardo']);
         $ordem->apoio()->attach($apoio->mecanico->id);
 
-        $this->get("/ordens/{$ordem->id}")->assertOk()
+        $this->get("/ordens/{$ordem->getRouteKey()}")->assertOk()
             ->assertSee('Mecânico responsável')
             ->assertSee('Apoio')
             ->assertSee('Eletricista Eduardo');

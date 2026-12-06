@@ -79,12 +79,12 @@ describe('autorização: cada perfil só entra onde pode', function () {
         $ordem = umaOrdem();
 
         // Nem sendo de fora da ordem, nem estando nela como apoio: quem monta a equipe é a recepção.
-        $this->put("/ordens/{$ordem->id}", ['mecanico_id' => $ordem->mecanico_id, 'apoio' => [$mecanico->mecanico->id]])
+        $this->put("/ordens/{$ordem->getRouteKey()}", ['mecanico_id' => $ordem->mecanico_id, 'apoio' => [$mecanico->mecanico->id]])
             ->assertForbidden();
 
         $ordem->apoio()->attach($mecanico->mecanico->id);
 
-        $this->put("/ordens/{$ordem->id}", ['mecanico_id' => $mecanico->mecanico->id])->assertForbidden();
+        $this->put("/ordens/{$ordem->getRouteKey()}", ['mecanico_id' => $mecanico->mecanico->id])->assertForbidden();
 
         expect($ordem->fresh()->mecanico_id)->not->toBe($mecanico->mecanico->id);
     });
@@ -135,9 +135,9 @@ describe('XSS: o que um usuário digita nunca vira código', function () {
         entrarComo(CodigoPerfil::Admin);
         Modelo::factory()->create();
         $ordem = umaOrdem(['observacoes' => '<script>alert("relato")</script>']);
-        $this->post("/ordens/{$ordem->id}/anotacoes", ['anotacao' => '<script>alert("nota")</script>']);
+        $this->post("/ordens/{$ordem->getRouteKey()}/anotacoes", ['anotacao' => '<script>alert("nota")</script>']);
 
-        $this->get("/ordens/{$ordem->id}")
+        $this->get("/ordens/{$ordem->getRouteKey()}")
             ->assertOk()
             ->assertDontSee('<script>alert', false)
             ->assertSee('&lt;script&gt;alert(&quot;relato&quot;)&lt;/script&gt;', false);

@@ -11,7 +11,9 @@ class ModelosDaMarcaController extends Controller
     public function __invoke(Marca $marca): JsonResponse
     {
         return response()->json(
-            $marca->modelos()->orderBy('nome')->get(['id', 'nome'])
+            $marca->modelos()->orderBy('nome')->get()
+                // id: para gravar (formulários). codigo: para o endereço (filtros).
+                ->map(fn ($modelo) => ['id' => $modelo->id, 'codigo' => $modelo->getRouteKey(), 'nome' => $modelo->nome])
         );
     }
 }

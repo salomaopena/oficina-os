@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\CodigoPerfil;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\TemCodigoNaUrl;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -25,7 +26,7 @@ use Illuminate\Support\Str;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes;
+    use HasFactory, Notifiable, SoftDeletes, TemCodigoNaUrl;
 
     /**
      * Get the attributes that should be cast.

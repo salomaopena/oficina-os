@@ -34,7 +34,7 @@ class VeiculoController extends Controller
         Gate::authorize('create', Veiculo::class);
 
         // Vindo da página do cliente, ele já chega escolhido.
-        $veiculo = new Veiculo(['cliente_id' => $request->integer('cliente_id') ?: null, 'ativo' => true]);
+        $veiculo = new Veiculo(['cliente_id' => Cliente::numeroDoCodigo($request->query('cliente_id')), 'ativo' => true]);
 
         return view('veiculos.create', $this->dadosDoFormulario($veiculo, null));
     }
