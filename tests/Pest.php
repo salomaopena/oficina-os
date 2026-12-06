@@ -2,7 +2,10 @@
 
 use App\Enums\CodigoPerfil;
 use App\Enums\Nivel;
+use App\Enums\StatusOs;
 use App\Models\Especialidade;
+use App\Models\Modelo;
+use App\Models\OrdemServico;
 use App\Models\Perfil;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,4 +51,21 @@ function entrarComo(CodigoPerfil ...$perfis): User
     test()->actingAs($usuario);
 
     return $usuario;
+}
+
+/** Uma ordem pendente de verdade: com cliente, veículo e mecânico. Os dados podem ser trocados. */
+function umaOrdem(array $dados = []): OrdemServico
+{
+    if (! isset($dados['mecanico_id'])) {
+        $dados['mecanico_id'] = usuarioCom(CodigoPerfil::Mecanico)->mecanico->id;
+    }
+
+    // O veículo sorteia um modelo que já exista: precisa haver um.
+    Modelo::count() || Modelo::factory()->create();
+
+    return OrdemServico::factory()->create([
+        'status' => StatusOs::Pendente,
+        'data_saida' => null,
+        ...$dados,
+    ]);
 }
