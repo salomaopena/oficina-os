@@ -56,6 +56,13 @@ class OrdemServico extends Model
         return $this->hasMany(HistoricoStatus::class);
     }
 
+    /** Só as que ainda podem mudar. */
+    #[Scope]
+    protected function abertas(Builder $query): void
+    {
+        $query->whereIn('status', StatusOs::abertas());
+    }
+
     /** A mesma regra da Policy, aplicada em listas: cada um vê o que é seu. */
     #[Scope]
     protected function visivelPara(Builder $query, User $user): void

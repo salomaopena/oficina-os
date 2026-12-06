@@ -67,3 +67,21 @@ img.avatar-grande {
 i.avatar-grande {
     font-size: 96px;
 }
+
+// Linha do tempo do status da ordem
+.fluxo-status {
+    .marcador {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: $gray-200;
+    }
+
+    .feita .marcador {
+        background: $warning;
+        color: $white;
+    }
+}

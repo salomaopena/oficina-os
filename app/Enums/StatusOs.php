@@ -28,4 +28,44 @@ enum StatusOs: string
             self::Cancelada => 'text-bg-danger',
         };
     }
+
+    public function icone(): string
+    {
+        return match ($this) {
+            self::Pendente => 'fa-clock',
+            self::EmAndamento => 'fa-wrench',
+            self::Concluida => 'fa-circle-check',
+            self::Cancelada => 'fa-ban',
+        };
+    }
+
+    /**
+     * As regras do ciclo de vida, num lugar só: para onde dá para ir a partir daqui.
+     *
+     * @return array<int, self>
+     */
+    public function transicoes(): array
+    {
+        return match ($this) {
+            self::Pendente => [self::EmAndamento, self::Cancelada],
+            self::EmAndamento => [self::Concluida, self::Cancelada],
+            self::Concluida, self::Cancelada => [], // estados finais
+        };
+    }
+
+    public function podeMudarPara(self $novo): bool
+    {
+        return in_array($novo, $this->transicoes(), true);
+    }
+
+    public function estaAberta(): bool
+    {
+        return $this->transicoes() !== [];
+    }
+
+    /** @return array<int, self> */
+    public static function abertas(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $status) => $status->estaAberta()));
+    }
 }

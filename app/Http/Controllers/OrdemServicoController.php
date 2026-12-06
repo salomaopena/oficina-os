@@ -37,8 +37,8 @@ class OrdemServicoController extends Controller
     {
         Gate::authorize('concluir', $ordem);
 
-        if ($ordem->status === StatusOs::Concluida) {
-            return back()->with('erro', "A OS {$ordem->id} já está concluída.");
+        if (! $ordem->status->podeMudarPara(StatusOs::Concluida)) {
+            return back()->with('erro', "Uma ordem com status \"{$ordem->status->rotulo()}\" não pode ser concluída.");
         }
 
         // Ainda não gravamos: a mudança de status, com histórico, é a aula 47.

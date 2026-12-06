@@ -3,6 +3,12 @@
 <x-layout :titulo="'OS ' . $ordem->id">
     <div class="card mb-3">
         <div class="card-body">
+            <x-fluxo-status :status="$ordem->status" />
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
             <dl class="row mb-0">
                 <dt class="col-sm-3">Cliente</dt>
                 <dd class="col-sm-9">{{ $ordem->cliente->user->name }}</dd>
@@ -61,13 +67,14 @@
             <i class="fa-solid fa-arrow-left me-1"></i> Voltar à lista
         </a>
 
-        @can('concluir', $ordem)
+        {{-- Duas perguntas: esta pessoa PODE? e o status PERMITE? --}}
+        @if ($ordem->status->podeMudarPara(App\Enums\StatusOs::Concluida) && auth()->user()->can('concluir', $ordem))
             <form method="POST" action="{{ route('ordens.concluir', $ordem) }}">
                 @csrf
                 <button type="submit" class="btn btn-success">
                     <i class="fa-solid fa-check me-1"></i> Concluir OS
                 </button>
             </form>
-        @endcan
+        @endif
     </div>
 </x-layout>

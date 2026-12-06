@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CodigoPerfil;
-use App\Enums\StatusOs;
 use App\Http\Requests\MecanicoRequest;
 use App\Models\Especialidade;
 use App\Models\Habilidade;
@@ -69,7 +68,7 @@ class MecanicoController extends Controller
 
     public function destroy(Mecanico $mecanico): RedirectResponse
     {
-        if ($mecanico->ordens()->whereIn('status', [StatusOs::Pendente, StatusOs::EmAndamento])->exists()) {
+        if ($mecanico->ordens()->abertas()->exists()) {
             return back()->with('erro', 'Este mecânico tem ordens em aberto.');
         }
 

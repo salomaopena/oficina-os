@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\StatusOs;
 use App\Http\Requests\VeiculoRequest;
 use App\Models\Cliente;
 use App\Models\Marca;
@@ -102,7 +101,7 @@ class VeiculoController extends Controller
     {
         Gate::authorize('delete', $veiculo);
 
-        if ($veiculo->ordens()->whereIn('status', [StatusOs::Pendente, StatusOs::EmAndamento])->exists()) {
+        if ($veiculo->ordens()->abertas()->exists()) {
             return back()->with('erro', 'Este veículo tem ordem de serviço em aberto.');
         }
 
