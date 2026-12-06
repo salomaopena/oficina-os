@@ -1,4 +1,4 @@
-@props(['titulo'])
+@props(['titulo', 'descricao' => null])
 
 {{-- O <head> de todas as páginas do sistema. --}}
 <head>
@@ -9,6 +9,12 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
     @endif
     <title>{{ $titulo }} - {{ config('app.name') }}</title>
+    @if ($descricao)
+        <meta name="description" content="{{ $descricao }}">
+        <meta property="og:title" content="{{ $titulo }} - {{ config('app.name') }}">
+        <meta property="og:description" content="{{ $descricao }}">
+        <meta property="og:type" content="website">
+    @endif
 
     {{-- Antes do CSS, para a página não "piscar" no tema errado. --}}
     <script>

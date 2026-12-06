@@ -2,8 +2,8 @@
 
 use App\Enums\CodigoPerfil;
 
-it('manda o visitante para o login', function () {
-    $this->get('/')->assertRedirect(route('login'));
+it('manda o visitante para o login quando ele pede uma tela do sistema', function () {
+    $this->get('/ordens')->assertRedirect(route('login'));
 });
 
 it('deixa entrar com a senha certa', function () {

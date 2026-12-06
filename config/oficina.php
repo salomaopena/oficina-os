@@ -17,4 +17,5 @@ return [
     'endereco' => env('OFICINA_ENDERECO', 'Rua das Ferramentas, 100 - Centro'),
     'telefone' => env('OFICINA_TELEFONE', '(11) 0000-0000'),
     'email' => env('OFICINA_EMAIL', 'contato@oficina.test'),
+    'horario' => env('OFICINA_HORARIO', 'Segunda a sexta, das 8h às 18h · Sábado, das 8h às 12h'),
 ];

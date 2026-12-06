@@ -8,10 +8,10 @@ use App\Http\Controllers\BuscarClientesController;
 use App\Http\Controllers\BuscarUsuariosController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\ContasAReceberController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EspecialidadeController;
 use App\Http\Controllers\EstoqueController;
 use App\Http\Controllers\HabilidadeController;
+use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ItemOsController;
 use App\Http\Controllers\LixeiraController;
 use App\Http\Controllers\MarcaController;
@@ -30,6 +30,9 @@ use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VeiculoController;
 use App\Http\Controllers\VeiculosDoClienteController;
 use Illuminate\Support\Facades\Route;
+
+// Pública: o visitante vê a apresentação da oficina; quem entrou vê o painel.
+Route::get('/', InicioController::class)->name('dashboard');
 
 // Só para quem NÃO entrou
 Route::middleware('guest')->controller(LoginController::class)->group(function () {
@@ -53,8 +56,6 @@ Route::middleware('guest')->group(function () {
 // Só para quem entrou
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
-
-    Route::get('/', DashboardController::class)->name('dashboard');
 
     Route::view('/sobre', 'sobre')->name('sobre');
 

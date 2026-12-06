@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Storage;
 
 describe('autenticação: tudo exige login, menos o que é público', function () {
     it('manda o visitante para o login em qualquer rota protegida', function () {
-        $publicas = ['login', 'login.store', 'password.request', 'password.email', 'password.reset', 'password.update'];
+        // 'dashboard' é o endereço "/": o visitante vê a página pública, quem entrou vê o painel.
+        $publicas = ['dashboard', 'login', 'login.store', 'password.request', 'password.email', 'password.reset', 'password.update'];
         $esquecidas = [];
 
         foreach (Route::getRoutes() as $rota) {
