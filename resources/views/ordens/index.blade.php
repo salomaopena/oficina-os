@@ -1,4 +1,4 @@
-@use('Illuminate\Support\Number')
+@use('App\Enums\StatusOs')
 
 <x-layout titulo="Ordens de serviço">
     @can('create', App\Models\OrdemServico::class)
@@ -9,6 +9,69 @@
         </div>
     @endcan
 
+    <x-alertas-de-validacao />
+
+    {{-- Abas por status: cada uma mantém os outros filtros. --}}
+    <ul class="nav nav-pills mb-3 gap-1">
+        <li class="nav-item">
+            <a href="{{ route('ordens.index', request()->except('status', 'page')) }}"
+               @class(['nav-link', 'active' => ! request('status')])>
+                Todas <span class="badge text-bg-light">{{ $contagem->sum() }}</span>
+            </a>
+        </li>
+        @foreach (StatusOs::cases() as $status)
+            <li class="nav-item">
+                <a href="{{ route('ordens.index', [...request()->except('page'), 'status' => $status->value]) }}"
+                   @class(['nav-link', 'active' => request('status') === $status->value])>
+                    {{ $status->rotulo() }} <span class="badge text-bg-light">{{ $contagem->get($status->value, 0) }}</span>
+                </a>
+            </li>
+        @endforeach
+    </ul>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="GET" action="{{ route('ordens.index') }}" class="row g-2 align-items-end" role="search">
+                @if (request('status'))
+                    <input type="hidden" name="status" value="{{ request('status') }}">
+                @endif
+
+                <div class="col-md-4">
+                    <label for="busca" class="form-label">Número, placa ou cliente</label>
+                    <input type="search" id="busca" name="busca" value="{{ request('busca') }}" class="form-control">
+                </div>
+
+                @if ($mecanicos->isNotEmpty())
+                    <div class="col-md-3">
+                        <label for="mecanico_id" class="form-label">Mecânico</label>
+                        <select id="mecanico_id" name="mecanico_id" class="form-select">
+                            <option value="">Todos</option>
+                            @foreach ($mecanicos as $id => $nome)
+                                <option value="{{ $id }}" @selected(request('mecanico_id') == $id)>{{ $nome }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
+
+                <div class="col-6 col-md">
+                    <label for="de" class="form-label">Entrada de</label>
+                    <input type="date" id="de" name="de" value="{{ request('de') }}" class="form-control">
+                </div>
+                <div class="col-6 col-md">
+                    <label for="ate" class="form-label">até</label>
+                    <input type="date" id="ate" name="ate" value="{{ request('ate') }}" class="form-control">
+                </div>
+
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fa-solid fa-filter me-1"></i> Filtrar
+                    </button>
+                    <a href="{{ route('ordens.index') }}" class="btn btn-link">Limpar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="card">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -18,6 +81,7 @@
                         <th>Entrada</th>
                         <th>Cliente</th>
                         <th>Veículo</th>
+                        <th>Mecânicos</th>
                         <th>Status</th>
                         <th class="text-end">Total</th>
                     </tr>
@@ -28,17 +92,36 @@
                             <td><a href="{{ route('ordens.show', $ordem) }}">{{ $ordem->id }}</a></td>
                             <td>{{ $ordem->data_entrada->format('d/m/Y') }}</td>
                             <td>{{ $ordem->cliente->user->name }}</td>
-                            <td>{{ $ordem->veiculo->descricao }}</td>
+                            <td>{{ $ordem->veiculo->identificacao }}</td>
+                            <td>
+                                {{ $ordem->mecanico->user->name }}
+                                @if ($ordem->apoio->isNotEmpty())
+                                    {{-- A lista completa fica no title: passe o mouse. --}}
+                                    <span class="badge text-bg-light border" title="Apoio: {{ $ordem->apoio->pluck('user.name')->implode(', ') }}">
+                                        +{{ $ordem->apoio->count() }}
+                                    </span>
+                                @endif
+                            </td>
                             <td><x-status-os :status="$ordem->status" /></td>
-                            <td class="text-end">{{ Number::currency($ordem->total, in: 'BRL', locale: 'pt_BR') }}</td>
+                            <td class="text-end"><x-moeda :valor="$ordem->total" /></td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-body-secondary">Nenhuma ordem de serviço cadastrada.</td>
+                            <td colspan="7" class="text-center text-body-secondary">Nenhuma ordem de serviço encontrada.</td>
                         </tr>
                     @endforelse
                 </tbody>
+                @can('ver-faturamento')
+                    <tfoot>
+                        <tr>
+                            <th colspan="6" class="text-end">Soma de todas as ordens filtradas</th>
+                            <th class="text-end"><x-moeda :valor="$soma" /></th>
+                        </tr>
+                    </tfoot>
+                @endcan
             </table>
         </div>
     </div>
+
+    <div class="mt-3">{{ $ordens->links() }}</div>
 </x-layout>

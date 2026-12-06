@@ -3,13 +3,16 @@
 <x-layout titulo="Dashboard">
     <div class="row g-3">
         <div class="col-sm-6 col-xl-3">
-            <x-card-indicador titulo="Ordens de serviço" :valor="$totalOrdens" icone="fa-clipboard-list" />
+            <x-card-indicador titulo="Ordens de serviço" :valor="$totalOrdens" icone="fa-clipboard-list"
+                              :href="route('ordens.index')" />
         </div>
         <div class="col-sm-6 col-xl-3">
-            <x-card-indicador titulo="Pendentes" :valor="$pendentes" icone="fa-clock" cor="warning" />
+            <x-card-indicador titulo="Pendentes" :valor="$pendentes" icone="fa-clock" cor="warning"
+                              :href="route('ordens.index', ['status' => 'pendente'])" />
         </div>
         <div class="col-sm-6 col-xl-3">
-            <x-card-indicador titulo="Em andamento" :valor="$emAndamento" icone="fa-wrench" />
+            <x-card-indicador titulo="Em andamento" :valor="$emAndamento" icone="fa-wrench"
+                              :href="route('ordens.index', ['status' => 'em_andamento'])" />
         </div>
         @can('ver-faturamento')
             <div class="col-sm-6 col-xl-3">

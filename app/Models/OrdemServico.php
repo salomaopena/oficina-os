@@ -103,6 +103,26 @@ class OrdemServico extends Model
             ->orWhereHas('apoio', fn (Builder $a) => $a->whereKey($mecanicoId)));
     }
 
+    /** Aplica os filtros preenchidos; os vazios não fazem nada. */
+    #[Scope]
+    protected function filtrar(Builder $query, array $filtros): void
+    {
+        $query
+            ->when($filtros['status'] ?? null, fn (Builder $q, $status) => $q->where('status', $status))
+            ->when($filtros['mecanico_id'] ?? null, fn (Builder $q, $id) => $q->doMecanico((int) $id))
+            ->when($filtros['de'] ?? null, fn (Builder $q, $de) => $q->whereDate('data_entrada', '>=', $de))
+            ->when($filtros['ate'] ?? null, fn (Builder $q, $ate) => $q->whereDate('data_entrada', '<=', $ate))
+            ->when($filtros['busca'] ?? null, fn (Builder $q, $termo) => $q->where(function (Builder $q) use ($termo) {
+                $q->whereHas('veiculo', fn (Builder $v) => $v->where('placa', 'like', "%{$termo}%"))
+                    ->orWhereHas('cliente.user', fn (Builder $u) => $u->where('name', 'like', "%{$termo}%"));
+
+                // Só números? Então pode ser o número da ordem.
+                if (ctype_digit($termo)) {
+                    $q->orWhere('id', $termo);
+                }
+            }));
+    }
+
     /** A mesma regra da Policy, aplicada em listas: cada um vê o que é seu. */
     #[Scope]
     protected function visivelPara(Builder $query, User $user): void

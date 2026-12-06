@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\StatusOs;
+use App\Http\Requests\FiltroOrdensRequest;
 use App\Http\Requests\OrdemServicoRequest;
 use App\Models\Cliente;
 use App\Models\Mecanico;
@@ -19,17 +20,32 @@ use Illuminate\View\View;
 
 class OrdemServicoController extends Controller
 {
-    public function index(Request $request): View
+    public function index(FiltroOrdensRequest $request): View
     {
-        Gate::authorize('viewAny', OrdemServico::class);
+        $usuario = $request->user();
+        $filtros = $request->validated();
 
-        $ordens = OrdemServico::visivelPara($request->user())
-            ->with(['cliente.user', 'veiculo.modelo.marca'])
+        // Sempre partindo do que a pessoa PODE ver. Os filtros só diminuem.
+        $base = fn (array $filtros) => OrdemServico::visivelPara($usuario)->filtrar($filtros);
+
+        $ordens = $base($filtros)
+            ->with(['cliente.user', 'veiculo.modelo.marca', 'mecanico.user', 'apoio.user'])
             ->latest('data_entrada')
             ->latest('id')
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('ordens.index', compact('ordens'));
+        return view('ordens.index', [
+            'ordens' => $ordens,
+            // Quantas há em cada status, considerando os OUTROS filtros.
+            'contagem' => $base([...$filtros, 'status' => null])
+                ->toBase()
+                ->selectRaw('status, count(*) as quantidade')
+                ->groupBy('status')
+                ->pluck('quantidade', 'status'),
+            'soma' => $usuario->can('ver-faturamento') ? $base($filtros)->sum('total') : null,
+            'mecanicos' => $usuario->ehDaEquipe() ? $this->mecanicosDisponiveis() : collect(),
+        ]);
     }
 
     public function create(Request $request): View
