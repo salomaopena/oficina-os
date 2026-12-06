@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Telefone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -25,10 +26,18 @@ class MeuPerfilController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'telefone' => ['nullable', 'string', 'max:20'],
             'endereco' => ['nullable', 'string', 'max:255'],
+            'aviso_whatsapp' => ['nullable', 'boolean'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
         ], attributes: ['name' => 'nome', 'endereco' => 'endereço', 'avatar' => 'foto']);
 
-        unset($dados['avatar']);
+        $quer = $request->boolean('aviso_whatsapp');
+
+        // Aceitar sem um celular válido não faz sentido: avisa em vez de gravar um "sim" que nunca funcionaria.
+        if ($quer && Telefone::paraWhatsApp($dados['telefone'] ?? null) === null) {
+            return back()->withInput()->withErrors(['telefone' => 'Para receber avisos no WhatsApp, informe um celular com DDD.']);
+        }
+
+        unset($dados['avatar'], $dados['aviso_whatsapp']);
         $antigo = null;
 
         if ($request->hasFile('avatar')) {
@@ -37,6 +46,10 @@ class MeuPerfilController extends Controller
         }
 
         $usuario->update($dados);
+
+        // O consentimento não é "fillable": só esta tela o grava, e só para quem marcou a caixa.
+        // Já tinha aceitado e continua aceitando? Mantém a data original (a prova de quando foi).
+        $usuario->forceFill(['aviso_whatsapp_em' => $quer ? ($usuario->aviso_whatsapp_em ?? now()) : null])->save();
 
         if ($antigo) {
             Storage::disk('public')->delete($antigo);

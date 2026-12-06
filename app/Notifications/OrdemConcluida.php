@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\OrdemServico;
+use App\Notifications\Canais\WhatsAppChannel;
 use App\Ordens\PdfDaOrdem;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -32,7 +33,16 @@ class OrdemConcluida extends Notification implements ShouldQueue
     /** @return array<int, string> */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        // O e-mail sempre. O WhatsApp só para quem aceitou e tem celular válido.
+        return $notifiable->numeroWhatsApp() ? ['mail', WhatsAppChannel::class] : ['mail'];
+    }
+
+    public function toWhatsApp(object $notifiable): string
+    {
+        $veiculo = $this->ordem->veiculo;
+
+        return "Olá, {$notifiable->primeiro_nome}! O seu {$veiculo->descricao} (placa {$veiculo->placa}) está pronto para retirar. "
+            .config('oficina.nome').' · '.config('oficina.telefone');
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -44,7 +54,7 @@ class OrdemConcluida extends Notification implements ShouldQueue
 
         return (new MailMessage)
             ->subject("Seu {$veiculo->descricao} está pronto")
-            ->greeting("Olá, {$notifiable->name}!")
+            ->greeting("Olá, {$notifiable->primeiro_nome}!")
             ->line("A ordem de serviço nº {$this->ordem->id} foi concluída. O {$veiculo->descricao}, placa {$veiculo->placa}, já pode ser retirado.")
             ->line("Total: {$total}")
             ->action('Ver a ordem', route('ordens.show', $this->ordem))

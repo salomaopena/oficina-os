@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\Enums\Permissao;
 use App\Models\Menu;
 use App\Models\User;
+use App\WhatsApp\Enviador;
+use App\WhatsApp\HttpEnviador;
+use App\WhatsApp\LogEnviador;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
@@ -19,7 +22,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Quem leva a mensagem ao WhatsApp é escolhido no .env (log ou http).
+        $this->app->bind(Enviador::class, fn () => match (config('oficina.whatsapp.driver')) {
+            'http' => new HttpEnviador((string) config('oficina.whatsapp.url'), (string) config('oficina.whatsapp.token')),
+            default => new LogEnviador,
+        });
     }
 
     /**

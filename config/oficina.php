@@ -23,5 +23,13 @@ return [
     // Ligado: a ordem só começa depois que o cliente aprovou o orçamento. Desligado: o orçamento é só um aviso.
     'exigir_aprovacao' => (bool) env('OFICINA_EXIGIR_APROVACAO', false),
 
+    // Aviso por WhatsApp (só para quem aceitou, em Meu perfil).
+    // "log": simula, escrevendo no log. "http": envia de verdade para o provedor.
+    'whatsapp' => [
+        'driver' => env('OFICINA_WHATSAPP_DRIVER', 'log'),
+        'url' => env('OFICINA_WHATSAPP_URL', ''),
+        'token' => env('OFICINA_WHATSAPP_TOKEN', ''),
+    ],
+
     'horario' => env('OFICINA_HORARIO', 'Segunda a sexta, das 8h às 18h · Sábado, das 8h às 12h'),
 ];

@@ -19,6 +19,20 @@
                         <x-campo nome="name" rotulo="Nome" :valor="$usuario->name" />
                         <x-campo nome="telefone" rotulo="Telefone" :valor="$usuario->telefone" maxlength="20" />
                         <x-campo nome="endereco" rotulo="Endereço" :valor="$usuario->endereco" />
+
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="aviso_whatsapp" name="aviso_whatsapp" value="1"
+                                   @checked(old('aviso_whatsapp', $usuario->aviso_whatsapp_em !== null))>
+                            <label class="form-check-label" for="aviso_whatsapp">
+                                Quero receber avisos no WhatsApp
+                            </label>
+                            <div class="form-text">
+                                Usamos o celular acima só para avisar que o carro está pronto e enviar orçamentos. Pode desligar quando quiser.
+                                @if ($usuario->aviso_whatsapp_em)
+                                    Aceito em {{ $usuario->aviso_whatsapp_em->format('d/m/Y') }}.
+                                @endif
+                            </div>
+                        </div>
                         <x-campo nome="avatar" rotulo="Foto (até 1 MB)" tipo="file" accept="image/jpeg,image/png,image/webp" />
 
                         <button type="submit" class="btn btn-primary">

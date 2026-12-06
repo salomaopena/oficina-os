@@ -6,6 +6,7 @@ use App\Enums\CodigoPerfil;
 use App\Enums\Permissao;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\TemCodigoNaUrl;
+use App\Support\Telefone;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -42,7 +43,24 @@ class User extends Authenticatable
             'ultimo_acesso_em' => 'datetime',
             'password' => 'hashed',
             'ativo' => 'boolean',
+            'aviso_whatsapp_em' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // O "sim" valia para AQUELE número. Mudou o telefone, a pessoa precisa aceitar de novo.
+        static::saving(function (User $usuario) {
+            if ($usuario->isDirty('telefone') && $usuario->aviso_whatsapp_em !== null && ! $usuario->isDirty('aviso_whatsapp_em')) {
+                $usuario->aviso_whatsapp_em = null;
+            }
+        });
+    }
+
+    /** O número para o WhatsApp, só se a pessoa aceitou e o telefone serve. Senão, null: não se envia. */
+    public function numeroWhatsApp(): ?string
+    {
+        return $this->aviso_whatsapp_em === null ? null : Telefone::paraWhatsApp($this->telefone);
     }
 
     /** Os nomes sem o tratamento: "Dr. Ana Souza" vira ["Ana", "Souza"]. */

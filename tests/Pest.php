@@ -7,6 +7,7 @@ use App\Models\Especialidade;
 use App\Models\Modelo;
 use App\Models\OrdemServico;
 use App\Models\Perfil;
+use App\Models\Servico;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -68,4 +69,14 @@ function umaOrdem(array $dados = []): OrdemServico
         'data_saida' => null,
         ...$dados,
     ]);
+}
+
+/** Uma ordem pendente com um serviço de 100 e uma peça de 50: total 250. */
+function ordemParaOrcar(array $dados = []): OrdemServico
+{
+    $ordem = umaOrdem($dados);
+    $ordem->itens()->create(['servico_id' => Servico::factory()->create(['preco' => 200])->id, 'quantidade' => 1, 'preco_unitario' => 200]);
+    $ordem->itens()->create(['servico_id' => Servico::factory()->create(['preco' => 25])->id, 'quantidade' => 2, 'preco_unitario' => 25]);
+
+    return $ordem->fresh();
 }

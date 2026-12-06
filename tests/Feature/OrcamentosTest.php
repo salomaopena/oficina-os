@@ -14,16 +14,6 @@ use App\Notifications\OrcamentoParaAprovar;
 use App\Ordens\Orcamentos;
 use Illuminate\Support\Facades\Notification;
 
-/** Uma ordem pendente com um serviço de 100 e uma peça de 50: total 250. */
-function ordemParaOrcar(array $dados = []): OrdemServico
-{
-    $ordem = umaOrdem($dados);
-    $ordem->itens()->create(['servico_id' => Servico::factory()->create(['preco' => 200])->id, 'quantidade' => 1, 'preco_unitario' => 200]);
-    $ordem->itens()->create(['servico_id' => Servico::factory()->create(['preco' => 25])->id, 'quantidade' => 2, 'preco_unitario' => 25]);
-
-    return $ordem->fresh();
-}
-
 /** A equipe envia o orçamento, como a tela faz. */
 function enviarOrcamento(OrdemServico $ordem)
 {
