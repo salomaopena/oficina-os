@@ -1,5 +1,9 @@
 <x-layout titulo="Usuários">
-    <div class="d-flex justify-content-end mb-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <a href="{{ route('usuarios.create') }}" class="btn btn-primary">
+            <i class="fa-solid fa-user-plus me-1"></i> Novo usuário
+        </a>
+
         <x-busca :rota="route('usuarios.index')" placeholder="Nome ou e-mail">
             <select name="perfil" class="form-select w-auto" aria-label="Perfil">
                 <option value="">Todos os perfis</option>
@@ -19,12 +23,18 @@
                         <th>E-mail</th>
                         <th>Perfis</th>
                         <th>Último acesso</th>
+                        <th class="text-end">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($usuarios as $usuario)
                         <tr>
-                            <td>{{ $usuario->name }}</td>
+                            <td>
+                                <x-avatar :usuario="$usuario" class="me-1" /> {{ $usuario->name }}
+                                @unless ($usuario->ativo)
+                                    <span class="badge text-bg-danger">inativo</span>
+                                @endunless
+                            </td>
                             <td>{{ $usuario->email }}</td>
                             <td>
                                 @foreach ($usuario->perfis as $perfil)
@@ -32,10 +42,20 @@
                                 @endforeach
                             </td>
                             <td>{{ $usuario->ultimo_acesso_em?->format('d/m/Y H:i') ?? '—' }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ route('usuarios.edit', $usuario) }}" class="btn btn-sm btn-outline-primary"
+                                   title="Editar" aria-label="Editar">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                @unless ($usuario->is(auth()->user()))
+                                    <x-botao-excluir :rota="route('usuarios.destroy', $usuario)"
+                                                     :mensagem="'Excluir o usuário ' . $usuario->name . '?'" />
+                                @endunless
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="text-center text-body-secondary">Nenhum usuário encontrado.</td>
+                            <td colspan="5" class="text-center text-body-secondary">Nenhum usuário encontrado.</td>
                         </tr>
                     @endforelse
                 </tbody>

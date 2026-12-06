@@ -7,10 +7,15 @@
     <div class="dropdown ms-auto">
         <button class="btn btn-link text-body-secondary text-decoration-none dropdown-toggle" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="fa-solid fa-circle-user me-1"></i> {{ auth()->user()->name }}
+            <x-avatar :usuario="auth()->user()" class="me-1 align-middle" /> {{ auth()->user()->name }}
         </button>
 
         <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+                <a class="dropdown-item" href="{{ route('perfil.edit') }}">
+                    <i class="fa-solid fa-id-card me-2"></i> Meu perfil
+                </a>
+            </li>
             <li>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

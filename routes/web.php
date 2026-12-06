@@ -12,6 +12,7 @@ use App\Http\Controllers\HabilidadeController;
 use App\Http\Controllers\LixeiraController;
 use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\MecanicoController;
+use App\Http\Controllers\MeuPerfilController;
 use App\Http\Controllers\ModeloController;
 use App\Http\Controllers\ModelosDaMarcaController;
 use App\Http\Controllers\OrdemServicoController;
@@ -47,9 +48,11 @@ Route::middleware('auth')->group(function () {
 
     Route::view('/sobre', 'sobre')->name('sobre');
 
-    Route::get('/usuarios', [UsuarioController::class, 'index'])
-        ->middleware('perfil:ADMIN')
-        ->name('usuarios.index');
+    Route::controller(MeuPerfilController::class)->prefix('meu-perfil')->name('perfil.')->group(function () {
+        Route::get('/', 'edit')->name('edit');
+        Route::put('/', 'update')->name('update');
+        Route::put('/senha', 'senha')->name('senha');
+    });
 
     // Quem vê e quem altera veículos é decidido pela VeiculoPolicy.
     Route::resource('veiculos', VeiculoController::class);
@@ -67,6 +70,7 @@ Route::middleware('auth')->group(function () {
 
     // Preços e catálogo: só o administrador
     Route::middleware('perfil:ADMIN')->group(function () {
+        Route::resource('usuarios', UsuarioController::class)->except('show');
         Route::resource('servicos', ServicoController::class)->except('show');
         // Antes do resource, senão "buscar" seria lido como o número de um usuário.
         Route::get('/usuarios/buscar', BuscarUsuariosController::class)->name('usuarios.buscar');

@@ -7,12 +7,14 @@ use App\Models\Marca;
 use App\Models\Mecanico;
 use App\Models\Modelo;
 use App\Models\Servico;
+use App\Models\User;
 use App\Models\Veiculo;
 use Illuminate\Database\Eloquent\Model;
 
 /** Tudo o que pode ser restaurado. O valor é o que aparece no endereço. */
 enum ItemLixeira: string
 {
+    case Usuarios = 'usuarios';
     case Clientes = 'clientes';
     case Veiculos = 'veiculos';
     case Marcas = 'marcas';
@@ -23,6 +25,7 @@ enum ItemLixeira: string
     public function rotulo(): string
     {
         return match ($this) {
+            self::Usuarios => 'Usuários',
             self::Clientes => 'Clientes',
             self::Veiculos => 'Veículos',
             self::Marcas => 'Marcas',
@@ -36,6 +39,7 @@ enum ItemLixeira: string
     public function classe(): string
     {
         return match ($this) {
+            self::Usuarios => User::class,
             self::Clientes => Cliente::class,
             self::Veiculos => Veiculo::class,
             self::Marcas => Marca::class,
@@ -59,6 +63,7 @@ enum ItemLixeira: string
     public function nomeDe(Model $item): string
     {
         return match ($this) {
+            self::Usuarios => $item->name,
             self::Clientes, self::Mecanicos => $item->user->name,
             self::Veiculos => "{$item->placa} - {$item->descricao}",
             self::Modelos => "{$item->marca->nome} {$item->nome}",
@@ -70,6 +75,7 @@ enum ItemLixeira: string
     public function impedimento(Model $item): ?string
     {
         return match ($this) {
+            self::Clientes, self::Mecanicos => $item->user->trashed() ? 'Restaure o usuário primeiro.' : null,
             self::Veiculos => match (true) {
                 $item->cliente->trashed() => 'Restaure o cliente primeiro.',
                 $item->modelo->trashed() => 'Restaure o modelo primeiro.',

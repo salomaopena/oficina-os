@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 #[Fillable(['name', 'email', 'password', 'telefone', 'endereco', 'avatar', 'ativo'])]
 #[Hidden(['password', 'remember_token'])]
@@ -66,13 +68,29 @@ class User extends Authenticatable
         return $this->hasOne(Mecanico::class);
     }
 
+    /** Só os vínculos que valem hoje (já começaram e não terminaram). */
+    public function perfisEmVigor(): BelongsToMany
+    {
+        return $this->perfis()
+            ->wherePivot('inicio', '<=', today())
+            ->where(fn ($q) => $q->whereNull('perfil_user.fim')->orWhere('perfil_user.fim', '>=', today()));
+    }
+
+    /** Apaga as sessões abertas desta conta (SESSION_DRIVER=database) e o "lembrar-me". */
+    public function encerrarSessoes(?string $manter = null): void
+    {
+        DB::table(config('session.table'))
+            ->where('user_id', $this->id)
+            ->when($manter, fn ($q) => $q->where('id', '!=', $manter))
+            ->delete();
+
+        $this->forceFill(['remember_token' => Str::random(60)])->save();
+    }
+
     /** Códigos dos perfis em vigor hoje. O once() consulta o banco uma vez só. */
     public function codigosDePerfil(): Collection
     {
-        return once(fn () => $this->perfis()
-            ->wherePivot('inicio', '<=', today())
-            ->where(fn ($q) => $q->whereNull('perfil_user.fim')->orWhere('perfil_user.fim', '>=', today()))
-            ->pluck('codigo'));
+        return once(fn () => $this->perfisEmVigor()->pluck('codigo'));
     }
 
     /** O usuário tem ao menos um destes perfis? */

@@ -12,7 +12,7 @@ use Illuminate\View\View;
 class LixeiraController extends Controller
 {
     // O Laravel converte o texto do endereço no enum. Valor desconhecido = 404.
-    public function index(ItemLixeira $tipo = ItemLixeira::Clientes): View
+    public function index(ItemLixeira $tipo = ItemLixeira::Usuarios): View
     {
         $itens = $tipo->classe()::onlyTrashed()
             ->with($tipo->relacoes())
