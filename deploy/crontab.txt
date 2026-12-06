@@ -1,0 +1,3 @@
+# Instalar com:  sudo crontab -u www-data -e   (cole a linha abaixo)
+# A cada minuto o Laravel confere o que está agendado (hoje: o backup das 02:00).
+* * * * * cd /var/www/oficina/current && php artisan schedule:run >> /dev/null 2>&1

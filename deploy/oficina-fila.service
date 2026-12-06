@@ -1,0 +1,18 @@
+# /etc/systemd/system/oficina-fila.service
+# O "trabalhador" da fila: envia os e-mails em segundo plano. Se cair, o systemd o levanta.
+# Ativar:  sudo systemctl enable --now oficina-fila
+# Ver:     sudo systemctl status oficina-fila   |   journalctl -u oficina-fila -f
+[Unit]
+Description=Fila de tarefas da Oficina OS
+After=network.target mariadb.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/oficina/current
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
