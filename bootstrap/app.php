@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CabecalhosDeSeguranca;
 use App\Http\Middleware\ExigirPerfil;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -14,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['perfil' => ExigirPerfil::class]);
+
+        $middleware->web(append: [CabecalhosDeSeguranca::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Quem erra a senha atual não pode ter o que digitou devolvido na página (nem guardado na sessão).

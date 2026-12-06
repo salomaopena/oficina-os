@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,6 +29,11 @@ class AppServiceProvider extends ServiceProvider
     {
         // Em desenvolvimento, avisa quando uma tela faz consultas escondidas (N+1).
         Model::preventLazyLoading(! $this->app->isProduction());
+
+        // Se o endereço do sistema é https, todo link e formulário gerado também é.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceHttps();
+        }
 
         // Os links de paginação saem com o visual do Bootstrap (o padrão é Tailwind).
         Paginator::useBootstrapFive();

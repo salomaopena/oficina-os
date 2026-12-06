@@ -19,11 +19,12 @@ class DatabaseSeeder extends Seeder
             PerfilSeeder::class,
             MenuSeeder::class,
             CatalogoSeeder::class,
-            UsuarioSeeder::class,
         ]);
 
+        // Contas com senha conhecida e dados inventados: nunca em produção.
+        // No servidor, o primeiro administrador nasce com: php artisan oficina:criar-admin
         if (! app()->isProduction()) {
-            $this->call(DemonstracaoSeeder::class);
+            $this->call([UsuarioSeeder::class, DemonstracaoSeeder::class]);
         }
     }
 }
