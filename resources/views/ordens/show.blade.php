@@ -12,7 +12,14 @@
                 <dd class="col-sm-9">{{ $ordem->cliente->user->name }}</dd>
 
                 <dt class="col-sm-3">Veículo</dt>
-                <dd class="col-sm-9">{{ $ordem->veiculo->descricao }} - {{ $ordem->veiculo->placa }}</dd>
+                <dd class="col-sm-9">
+                    {{-- Só vira link para quem pode abrir a página do veículo. --}}
+                    @if (! $ordem->veiculo->trashed() && auth()->user()->can('view', $ordem->veiculo))
+                        <a href="{{ route('veiculos.show', $ordem->veiculo) }}">{{ $ordem->veiculo->identificacao }}</a>
+                    @else
+                        {{ $ordem->veiculo->identificacao }}
+                    @endif
+                </dd>
 
                 <dt class="col-sm-3">Mecânico responsável</dt>
                 <dd class="col-sm-9">{{ $ordem->mecanico->user->name }} <span class="text-body-secondary">({{ $ordem->mecanico->especialidade->nome }})</span></dd>

@@ -23,6 +23,12 @@ class HistoricoStatus extends Model
         ];
     }
 
+    /** Registro em que o status não mudou. */
+    public function ehAnotacao(): bool
+    {
+        return $this->status_anterior === $this->status_novo;
+    }
+
     public function ordemServico(): BelongsTo
     {
         return $this->belongsTo(OrdemServico::class);

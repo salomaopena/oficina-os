@@ -38,11 +38,22 @@ class OrdemServicoPolicy
         return $this->update($user, $ordem);
     }
 
-    /** Muda o status: o administrador ou o mecânico responsável. */
+    /** Muda o status: o administrador ou qualquer mecânico da ordem (responsável ou apoio). */
     public function mudarStatus(User $user, OrdemServico $ordem): bool
     {
         return $user->temPerfil(CodigoPerfil::Admin)
             || $this->ehOMecanicoDa($user, $ordem);
+    }
+
+    /** Anotações internas e nomes de quem fez: equipe e mecânicos da ordem. */
+    public function verBastidores(User $user, OrdemServico $ordem): bool
+    {
+        return $user->ehDaEquipe() || $this->ehOMecanicoDa($user, $ordem);
+    }
+
+    public function anotar(User $user, OrdemServico $ordem): bool
+    {
+        return $ordem->status->estaAberta() && $this->verBastidores($user, $ordem);
     }
 
     /** Qualquer mecânico da ordem: o responsável ou um dos de apoio. */

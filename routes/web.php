@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnotacaoController;
 use App\Http\Controllers\Auth\EsqueciSenhaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
@@ -89,6 +90,8 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::patch('/ordens/{ordem}/status', StatusDaOrdemController::class)->whereNumber('ordem')->name('ordens.status');
+
+    Route::post('/ordens/{ordem}/anotacoes', AnotacaoController::class)->whereNumber('ordem')->name('ordens.anotacoes');
 
     // {item} precisa pertencer à {ordem}: o controller confere.
     Route::controller(ItemOsController::class)

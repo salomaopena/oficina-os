@@ -22,4 +22,12 @@
             </div>
         @endcan
     </div>
+
+    @if (! is_null($fila))
+        @include('dashboard-partes.fila-mecanico')
+    @endif
+
+    @if (! is_null($meusCarros))
+        @include('dashboard-partes.meus-carros')
+    @endif
 </x-layout>
