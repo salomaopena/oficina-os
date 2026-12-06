@@ -1,58 +1,66 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Oficina OS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema de **ordens de serviço para oficinas mecânicas**, feito passo a passo no curso *Laravel na Prática*.
+Cada aula do curso é uma *tag* deste repositório (`aula-09` … `aula-64`): `git checkout aula-37` mostra o projeto exatamente como estava no fim daquela aula.
 
-## About Laravel
+## O que ele faz
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Ordens de serviço** com itens (serviços e peças), estoque que baixa e volta sozinho, totais automáticos e histórico de status.
+- **Vários mecânicos por ordem**: um responsável e, se o carro pedir, especialistas de apoio. Todos veem a ordem e mudam o status.
+- **Quadro Kanban** para arrastar a ordem entre os status, e **PDF** da ordem para imprimir.
+- **Quatro perfis**: Administrador, Atendente, Mecânico e Cliente. Cada um vê e faz só o que lhe cabe.
+- Cadastros (clientes, veículos, marcas, modelos, serviços, mecânicos), lixeira, relatórios por período com CSV e gráficos.
+- E-mail ao cliente quando o carro fica pronto, enviado em segundo plano (fila).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tecnologias
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Laravel 13 · PHP 8.3+ · MySQL/MariaDB · Bootstrap 5 · Font Awesome · Vite · Chart.js · SortableJS · DomPDF · Pest
 
-## Learning Laravel
+## Instalação para desenvolver
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Precisa de PHP 8.3+, Composer, Node.js 20.19+ (ou 22+) e um MySQL/MariaDB (o XAMPP serve).
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+git clone <endereço-do-repositório> oficina-os
+cd oficina-os
+composer setup          # instala tudo, cria o .env e a chave
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Crie o banco `oficina_os` e ajuste `DB_*` no `.env`. Depois:
 
-## Contributing
+```powershell
+php artisan migrate:fresh --seed   # tabelas + contas de teste + dados de exemplo
+composer dev                       # servidor, fila e Vite juntos
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Contas de teste (senha de todas: `password`): `admin@oficina.test`, `atendente@oficina.test`, `mecanico@oficina.test`, `cliente@oficina.test`.
 
-## Code of Conduct
+## Qualidade
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```powershell
+composer verificar   # estilo (Pint) + todos os testes (Pest)
+```
 
-## Security Vulnerabilities
+A lista de perguntas para revisar qualquer mudança está em [docs/revisao-de-codigo.md](docs/revisao-de-codigo.md).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Colocando no ar
 
-## License
+1. Copie `.env.production.example` para `.env` no servidor e preencha.
+2. `php artisan oficina:criar-admin` cria o primeiro administrador (nenhuma senha conhecida vai para produção).
+3. `php artisan oficina:verificar` diz o que ainda falta antes de ligar.
+4. Os arquivos da pasta [deploy/](deploy/) (Nginx, fila, cron e script de publicação) estão explicados nas aulas 61 e 62.
+5. `php artisan oficina:backup` copia o banco; já está agendado para as 02:00.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Comando | Para quê |
+|---|---|
+| `php artisan oficina:criar-admin` | Cria o primeiro administrador, perguntando a senha |
+| `php artisan oficina:verificar` | Confere a configuração de produção |
+| `php artisan oficina:backup` | Copia o banco comprimido e apaga as cópias antigas |
+| `php artisan oficina:reiniciar-demo` | **Apaga tudo** e recria os dados de demonstração (só com `OFICINA_DEMO=true`) |
+
+## Documentação
+
+- [Modelo de dados](docs/modelo-dados.md)
+- [Domínio: status, perfis e regras](docs/dominio.md)
+- [Revisão de código](docs/revisao-de-codigo.md)
+- [Próximos passos](docs/proximos-passos.md)
