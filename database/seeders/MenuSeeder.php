@@ -23,6 +23,7 @@ class MenuSeeder extends Seeder
             ['Veículos', 'fa-car', 'veiculos.index', 'veiculos.*', [...$equipe, CodigoPerfil::Cliente]],
             ['Marcas', 'fa-tags', 'marcas.index', 'marcas.*', $equipe],
             ['Modelos', 'fa-car-side', 'modelos.index', 'modelos.*', $equipe],
+            ['Serviços e peças', 'fa-boxes-stacked', 'servicos.index', 'servicos.*', $admin],
             ['Usuários', 'fa-users-gear', 'usuarios.index', 'usuarios.*', $admin],
             ['Sobre', 'fa-circle-info', 'sobre', 'sobre', $todos],
         ];

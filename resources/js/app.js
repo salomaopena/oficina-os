@@ -62,3 +62,12 @@ document.querySelectorAll('select[data-modelos-de]').forEach((modelos) => {
         }
     });
 });
+
+// Mostra um campo só quando outro tem um valor específico (ex.: estoque só para peça).
+document.querySelectorAll('[data-mostrar-quando]').forEach((bloco) => {
+    const controle = document.getElementById(bloco.dataset.mostrarQuando);
+    const atualizar = () => bloco.classList.toggle('d-none', controle.value !== bloco.dataset.valor);
+
+    controle.addEventListener('change', atualizar);
+    atualizar();
+});

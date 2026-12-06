@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\TipoServico;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -11,6 +13,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Servico extends Model
 {
     use SoftDeletes;
+
+    #[Scope]
+    protected function busca(Builder $query, ?string $termo): void
+    {
+        $query->when($termo, fn (Builder $q) => $q->where('nome', 'like', "%{$termo}%"));
+    }
 
     protected function casts(): array
     {

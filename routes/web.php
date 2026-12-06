@@ -10,6 +10,7 @@ use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\ModeloController;
 use App\Http\Controllers\ModelosDaMarcaController;
 use App\Http\Controllers\OrdemServicoController;
+use App\Http\Controllers\ServicoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VeiculoController;
 use Illuminate\Support\Facades\Route;
@@ -57,6 +58,11 @@ Route::middleware('auth')->group(function () {
         Route::resource('marcas', MarcaController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('modelos', ModeloController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::get('/marcas/{marca}/modelos', ModelosDaMarcaController::class)->name('marcas.modelos');
+    });
+
+    // Preços e catálogo: só o administrador
+    Route::middleware('perfil:ADMIN')->group(function () {
+        Route::resource('servicos', ServicoController::class)->except('show');
     });
 
     Route::controller(OrdemServicoController::class)
