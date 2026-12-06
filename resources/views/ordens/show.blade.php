@@ -5,6 +5,10 @@
             <i class="fa-solid fa-arrow-left me-1"></i> Voltar à lista
         </a>
 
+        <a href="{{ route('ordens.pdf', $ordem) }}" class="btn btn-outline-primary" target="_blank" rel="noopener">
+            <i class="fa-solid fa-print me-1"></i> PDF
+        </a>
+
         @can('update', $ordem)
             <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-ordem">
                 <i class="fa-solid fa-pen me-1"></i> Editar

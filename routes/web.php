@@ -17,6 +17,7 @@ use App\Http\Controllers\MecanicoController;
 use App\Http\Controllers\MeuPerfilController;
 use App\Http\Controllers\ModeloController;
 use App\Http\Controllers\ModelosDaMarcaController;
+use App\Http\Controllers\OrdemPdfController;
 use App\Http\Controllers\OrdemServicoController;
 use App\Http\Controllers\QuadroController;
 use App\Http\Controllers\ServicoController;
@@ -92,6 +93,8 @@ Route::middleware('auth')->group(function () {
 
     // O nome não começa com "ordens." para o menu não marcar os dois itens.
     Route::get('/ordens/quadro', QuadroController::class)->name('quadro');
+
+    Route::get('/ordens/{ordem}/pdf', OrdemPdfController::class)->whereNumber('ordem')->name('ordens.pdf');
 
     Route::patch('/ordens/{ordem}/status', StatusDaOrdemController::class)->whereNumber('ordem')->name('ordens.status');
 
