@@ -83,6 +83,9 @@
                         <th>Veículo</th>
                         <th>Mecânicos</th>
                         <th>Status</th>
+                        @if (auth()->user()->ehDaEquipe())
+                            <th>Pagamento</th>
+                        @endif
                         <th class="text-end">Total</th>
                     </tr>
                 </thead>
@@ -107,11 +110,20 @@
                                 @endif
                             </td>
                             <td class="text-nowrap"><x-status-os :status="$ordem->status" /></td>
+                            @if (auth()->user()->ehDaEquipe())
+                                <td class="text-nowrap">
+                                    @if ($ordem->status === StatusOs::Cancelada)
+                                        —
+                                    @else
+                                        <x-situacao-pagamento :situacao="$ordem->situacaoDoPagamento()" />
+                                    @endif
+                                </td>
+                            @endif
                             <td class="text-end text-nowrap fw-medium"><x-moeda :valor="$ordem->total" /></td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7"><x-vazio icone="fa-clipboard-list">Nenhuma ordem de serviço encontrada.</x-vazio></td>
+                            <td colspan="8"><x-vazio icone="fa-clipboard-list">Nenhuma ordem de serviço encontrada.</x-vazio></td>
                         </tr>
                     @endforelse
                 </tbody>

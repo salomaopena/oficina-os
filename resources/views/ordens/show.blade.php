@@ -82,6 +82,10 @@
         <div class="col-xl-8 order-xl-1">
             @include('ordens._itens')
 
+            @can('verPagamentos', $ordem)
+                @include('ordens._pagamentos')
+            @endcan
+
             @include('ordens._historico')
         </div>
     </div>

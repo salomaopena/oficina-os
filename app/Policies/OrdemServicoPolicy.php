@@ -58,6 +58,24 @@ class OrdemServicoPolicy
         return $user->ehDaEquipe() || $this->ehOMecanicoDa($user, $ordem);
     }
 
+    /** O dinheiro da ordem: a equipe e o dono do carro. O mecânico não precisa. */
+    public function verPagamentos(User $user, OrdemServico $ordem): bool
+    {
+        return $user->ehDaEquipe() || $this->ehOClienteDa($user, $ordem);
+    }
+
+    /** Quem fica no balcão recebe. */
+    public function receber(User $user, OrdemServico $ordem): bool
+    {
+        return $user->ehDaEquipe();
+    }
+
+    /** Desfazer um recebimento é decisão do administrador. */
+    public function estornar(User $user, OrdemServico $ordem): bool
+    {
+        return $user->temPerfil(CodigoPerfil::Admin);
+    }
+
     public function anotar(User $user, OrdemServico $ordem): bool
     {
         return $ordem->status->estaAberta() && $this->verBastidores($user, $ordem);

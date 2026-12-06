@@ -28,6 +28,10 @@ class MudarStatus
                 throw new RegraDaOficina('Lance ao menos um serviço ou peça antes de concluir.');
             }
 
+            if ($novo === StatusOs::Cancelada && $atual->pagamentos()->exists()) {
+                throw new RegraDaOficina('Esta ordem já recebeu pagamento. Estorne os pagamentos antes de cancelar.');
+            }
+
             if ($novo === StatusOs::Cancelada) {
                 // As peças não foram usadas. Os itens ficam registrados na ordem.
                 $atual->itens()->get()->each(fn ($item) => $this->itens->devolverAoEstoque($item));

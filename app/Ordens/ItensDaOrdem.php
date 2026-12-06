@@ -57,6 +57,11 @@ class ItensDaOrdem
             // Relemos o item: se outra pessoa já o removeu, não devolvemos o estoque duas vezes.
             $item = $ordem->itens()->lockForUpdate()->findOrFail($item->id);
 
+            // Não dá para baixar o total abaixo do que o cliente já pagou.
+            if (round((float) $ordem->total - (float) $item->subtotal, 2) < $ordem->totalPago()) {
+                throw new RegraDaOficina('A ordem já recebeu pagamento maior que o novo total. Estorne um pagamento antes de remover este item.');
+            }
+
             $this->devolverAoEstoque($item);
 
             $item->delete();

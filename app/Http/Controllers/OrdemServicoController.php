@@ -30,6 +30,7 @@ class OrdemServicoController extends Controller
 
         $ordens = $base($filtros)
             ->with(['cliente.user', 'veiculo.modelo.marca', 'mecanico.user', 'apoio.user'])
+            ->withSum('pagamentos', 'valor')
             ->latest('data_entrada')
             ->latest('id')
             ->paginate(15)
@@ -106,7 +107,7 @@ class OrdemServicoController extends Controller
         Gate::authorize('view', $ordem);
 
         $ordem->load([
-            'cliente.user', 'veiculo.modelo.marca', 'itens.servico', 'itens.mecanico.user', 'historico.user',
+            'cliente.user', 'veiculo.modelo.marca', 'itens.servico', 'itens.mecanico.user', 'historico.user', 'pagamentos.recebidoPor',
             'mecanico.user', 'mecanico.especialidade', 'apoio.user', 'apoio.especialidade',
         ]);
 

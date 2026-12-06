@@ -19,6 +19,7 @@ use App\Http\Controllers\ModeloController;
 use App\Http\Controllers\ModelosDaMarcaController;
 use App\Http\Controllers\OrdemPdfController;
 use App\Http\Controllers\OrdemServicoController;
+use App\Http\Controllers\PagamentoController;
 use App\Http\Controllers\QuadroController;
 use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\ServicoController;
@@ -113,6 +114,14 @@ Route::middleware('auth')->group(function () {
         ->group(function () {
             Route::post('/', 'store')->name('store');
             Route::delete('/{item}', 'destroy')->whereNumber('item')->name('destroy');
+        });
+
+    Route::controller(PagamentoController::class)
+        ->prefix('ordens/{ordem}/pagamentos')
+        ->name('ordens.pagamentos.')
+        ->group(function () {
+            Route::post('/', 'store')->name('store');
+            Route::delete('/{pagamento}', 'destroy')->whereNumber('pagamento')->name('destroy');
         });
 
     Route::controller(OrdemServicoController::class)

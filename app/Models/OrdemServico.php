@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CodigoPerfil;
+use App\Enums\SituacaoPagamento;
 use App\Enums\StatusOs;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -80,6 +81,38 @@ class OrdemServico extends Model
     public function itens(): HasMany
     {
         return $this->hasMany(ItemOs::class);
+    }
+
+    public function pagamentos(): HasMany
+    {
+        return $this->hasMany(Pagamento::class)->oldest('pago_em')->oldest('id');
+    }
+
+    /** O que já entrou. Usa a soma da consulta (withSum), se ela veio junto. */
+    public function totalPago(): float
+    {
+        // withSum devolve null quando não há pagamento: a chave presente já é a resposta.
+        return array_key_exists('pagamentos_sum_valor', $this->attributes)
+            ? (float) $this->pagamentos_sum_valor
+            : (float) $this->pagamentos()->sum('valor');
+    }
+
+    /** O que falta receber. */
+    public function saldo(): float
+    {
+        return round((float) $this->total - $this->totalPago(), 2);
+    }
+
+    public function situacaoDoPagamento(): SituacaoPagamento
+    {
+        $pago = $this->totalPago();
+
+        return match (true) {
+            (float) $this->total <= 0 => SituacaoPagamento::SemValor,
+            $pago <= 0 => SituacaoPagamento::EmAberto,
+            $this->saldo() > 0 => SituacaoPagamento::Parcial,
+            default => SituacaoPagamento::Quitado,
+        };
     }
 
     public function historico(): HasMany

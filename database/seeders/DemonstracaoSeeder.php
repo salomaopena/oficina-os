@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\FormaPagamento;
 use App\Enums\StatusOs;
 use App\Enums\TipoServico;
 use App\Models\Cliente;
@@ -125,7 +126,35 @@ class DemonstracaoSeeder extends Seeder
             $ordem->registrarHistorico(StatusOs::Pendente, $ordem->status, $ordem->mecanico->user);
         }
 
+        $this->receber($ordem, $atendente);
+
         return $ordem;
+    }
+
+    /** Das concluídas, umas foram pagas, outras só em parte e outras ainda estão a receber. */
+    private function receber(OrdemServico $ordem, User $atendente): void
+    {
+        if ($ordem->status !== StatusOs::Concluida || (float) $ordem->total <= 0) {
+            return;
+        }
+
+        $sorteio = fake()->numberBetween(1, 10);
+
+        // 60% quitadas, 20% parciais, 20% em aberto.
+        $valor = match (true) {
+            $sorteio <= 6 => (float) $ordem->total,
+            $sorteio <= 8 => round((float) $ordem->total / 2, 2),
+            default => 0,
+        };
+
+        if ($valor > 0) {
+            $ordem->pagamentos()->create([
+                'user_id' => $atendente->id,
+                'valor' => $valor,
+                'forma' => fake()->randomElement(FormaPagamento::cases()),
+                'pago_em' => $ordem->data_saida,
+            ]);
+        }
     }
 
     /** Um carro com vários problemas chama outros especialistas. */
