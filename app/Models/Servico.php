@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Number;
 
@@ -14,6 +15,12 @@ use Illuminate\Support\Number;
 class Servico extends Model
 {
     use SoftDeletes;
+
+    /** Lançamentos deste item em ordens de serviço. */
+    public function itens(): HasMany
+    {
+        return $this->hasMany(ItemOs::class);
+    }
 
     #[Scope]
     protected function busca(Builder $query, ?string $termo): void

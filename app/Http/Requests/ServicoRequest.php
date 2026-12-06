@@ -6,6 +6,7 @@ use App\Enums\TipoServico;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class ServicoRequest extends FormRequest
 {
@@ -45,6 +46,20 @@ class ServicoRequest extends FormRequest
             'preco' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'estoque' => ['nullable', 'required_if:tipo,'.TipoServico::Peca->value, 'integer', 'min:0'],
             'ativo' => ['boolean'],
+        ];
+    }
+
+    /** Peça que já foi lançada não pode virar serviço (e vice-versa): o estoque se perderia. */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                $servico = $this->route('servico');
+
+                if ($servico && $this->input('tipo') !== $servico->tipo->value && $servico->itens()->exists()) {
+                    $validator->errors()->add('tipo', 'Este item já está em ordens de serviço: o tipo não pode mudar.');
+                }
+            },
         ];
     }
 
