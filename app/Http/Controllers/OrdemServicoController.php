@@ -7,6 +7,7 @@ use App\Http\Requests\OrdemServicoRequest;
 use App\Models\Cliente;
 use App\Models\Mecanico;
 use App\Models\OrdemServico;
+use App\Models\Servico;
 use App\Models\Veiculo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -96,6 +97,10 @@ class OrdemServicoController extends Controller
             'ordem' => $ordem,
             // A lista só é montada para quem pode editar.
             'mecanicos' => Gate::allows('update', $ordem) ? $this->mecanicosDisponiveis() : [],
+            'catalogo' => Servico::where('ativo', true)
+                ->orderBy('nome')
+                ->get()
+                ->mapWithKeys(fn (Servico $s) => [$s->id => $s->descricaoParaEscolha()]),
         ]);
     }
 

@@ -32,6 +32,12 @@ class OrdemServicoPolicy
         return $user->ehDaEquipe() && $ordem->status->estaAberta();
     }
 
+    /** Lançar e remover itens: a mesma regra de editar. */
+    public function gerenciarItens(User $user, OrdemServico $ordem): bool
+    {
+        return $this->update($user, $ordem);
+    }
+
     /** Muda o status: o administrador ou o mecânico responsável. */
     public function concluir(User $user, OrdemServico $ordem): bool
     {

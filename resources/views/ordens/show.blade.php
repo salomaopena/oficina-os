@@ -1,5 +1,3 @@
-@use('Illuminate\Support\Number')
-
 <x-layout :titulo="'OS ' . $ordem->id">
     <div class="card mb-3">
         <div class="card-body">
@@ -43,36 +41,7 @@
         </div>
     </div>
 
-    <div class="card mb-3">
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Item</th>
-                        <th class="text-end">Qtd.</th>
-                        <th class="text-end">Preço</th>
-                        <th class="text-end">Subtotal</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($ordem->itens as $item)
-                        <tr>
-                            <td>{{ $item->servico->nome }}</td>
-                            <td class="text-end">{{ $item->quantidade }}</td>
-                            <td class="text-end">{{ Number::currency($item->preco_unitario, in: 'BRL', locale: 'pt_BR') }}</td>
-                            <td class="text-end">{{ Number::currency($item->subtotal, in: 'BRL', locale: 'pt_BR') }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <th colspan="3" class="text-end">Total</th>
-                        <th class="text-end">{{ Number::currency($ordem->total, in: 'BRL', locale: 'pt_BR') }}</th>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
-    </div>
+    @include('ordens._itens')
 
     <div class="d-flex gap-2">
         <a href="{{ route('ordens.index') }}" class="btn btn-outline-secondary">

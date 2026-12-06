@@ -9,6 +9,7 @@ use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EspecialidadeController;
 use App\Http\Controllers\HabilidadeController;
+use App\Http\Controllers\ItemOsController;
 use App\Http\Controllers\LixeiraController;
 use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\MecanicoController;
@@ -85,6 +86,15 @@ Route::middleware('auth')->group(function () {
             Route::patch('/{tipo}/{id}', 'restaurar')->whereNumber('id')->name('restaurar');
         });
     });
+
+    // {item} precisa pertencer à {ordem}: o controller confere.
+    Route::controller(ItemOsController::class)
+        ->prefix('ordens/{ordem}/itens')
+        ->name('ordens.itens.')
+        ->group(function () {
+            Route::post('/', 'store')->name('store');
+            Route::delete('/{item}', 'destroy')->whereNumber('item')->name('destroy');
+        });
 
     Route::controller(OrdemServicoController::class)
         ->prefix('ordens')
