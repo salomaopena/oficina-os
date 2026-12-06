@@ -1,6 +1,14 @@
 @use('Illuminate\Support\Number')
 
 <x-layout titulo="Ordens de serviço">
+    @can('create', App\Models\OrdemServico::class)
+        <div class="mb-3">
+            <a href="{{ route('ordens.create') }}" class="btn btn-primary">
+                <i class="fa-solid fa-plus me-1"></i> Abrir ordem
+            </a>
+        </div>
+    @endcan
+
     <div class="card">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">

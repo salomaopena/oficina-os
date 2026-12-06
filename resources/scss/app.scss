@@ -85,3 +85,8 @@ i.avatar-grande {
         color: $white;
     }
 }
+
+// Texto digitado pelo usuário: respeita as quebras de linha
+.texto-livre {
+    white-space: pre-line;
+}

@@ -11,8 +11,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 
 #[Table('ordens_servico')]
 #[Fillable(['cliente_id', 'veiculo_id', 'mecanico_id', 'data_entrada', 'data_saida', 'status', 'observacoes'])]
@@ -46,6 +48,35 @@ class OrdemServico extends Model
         return $this->belongsTo(Mecanico::class)->withTrashed();
     }
 
+    /** Outros especialistas chamados para a mesma ordem (além do responsável). */
+    public function apoio(): BelongsToMany
+    {
+        return $this->belongsToMany(Mecanico::class)->withTimestamps();
+    }
+
+    /** O responsável primeiro, depois o apoio. Precisa de `mecanico` e `apoio` carregados. */
+    public function equipe(): Collection
+    {
+        return collect([$this->mecanico])->merge($this->apoio);
+    }
+
+    /** Este mecânico trabalha nesta ordem, como responsável ou como apoio? */
+    public function envolve(?Mecanico $mecanico): bool
+    {
+        if (! $mecanico) {
+            return false;
+        }
+
+        if ($mecanico->id === $this->mecanico_id) {
+            return true;
+        }
+
+        // Usa a lista carregada, quando há; senão, uma consulta só.
+        return $this->relationLoaded('apoio')
+            ? $this->apoio->contains('id', $mecanico->id)
+            : $this->apoio()->whereKey($mecanico->id)->exists();
+    }
+
     public function itens(): HasMany
     {
         return $this->hasMany(ItemOs::class);
@@ -63,6 +94,15 @@ class OrdemServico extends Model
         $query->whereIn('status', StatusOs::abertas());
     }
 
+    /** As ordens em que o mecânico trabalha: como responsável OU como apoio. */
+    #[Scope]
+    protected function doMecanico(Builder $query, int $mecanicoId): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->where('mecanico_id', $mecanicoId)
+            ->orWhereHas('apoio', fn (Builder $a) => $a->whereKey($mecanicoId)));
+    }
+
     /** A mesma regra da Policy, aplicada em listas: cada um vê o que é seu. */
     #[Scope]
     protected function visivelPara(Builder $query, User $user): void
@@ -76,7 +116,7 @@ class OrdemServico extends Model
             $q->whereRaw('1 = 0');
 
             if ($user->temPerfil(CodigoPerfil::Mecanico) && $user->mecanico) {
-                $q->orWhere('mecanico_id', $user->mecanico->id);
+                $q->orWhere(fn (Builder $m) => $m->doMecanico($user->mecanico->id));
             }
 
             if ($user->temPerfil(CodigoPerfil::Cliente) && $user->cliente) {

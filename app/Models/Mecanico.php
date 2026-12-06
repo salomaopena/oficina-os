@@ -36,8 +36,15 @@ class Mecanico extends Model
         return $this->belongsToMany(Habilidade::class);
     }
 
+    /** As ordens em que é o responsável. */
     public function ordens(): HasMany
     {
         return $this->hasMany(OrdemServico::class);
+    }
+
+    /** As ordens em que entrou como apoio. */
+    public function ordensDeApoio(): BelongsToMany
+    {
+        return $this->belongsToMany(OrdemServico::class);
     }
 }

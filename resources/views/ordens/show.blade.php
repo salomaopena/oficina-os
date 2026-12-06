@@ -16,8 +16,17 @@
                 <dt class="col-sm-3">Veículo</dt>
                 <dd class="col-sm-9">{{ $ordem->veiculo->descricao }} - {{ $ordem->veiculo->placa }}</dd>
 
-                <dt class="col-sm-3">Mecânico</dt>
-                <dd class="col-sm-9">{{ $ordem->mecanico->user->name }}</dd>
+                <dt class="col-sm-3">Mecânico responsável</dt>
+                <dd class="col-sm-9">{{ $ordem->mecanico->user->name }} <span class="text-body-secondary">({{ $ordem->mecanico->especialidade->nome }})</span></dd>
+
+                @if ($ordem->apoio->isNotEmpty())
+                    <dt class="col-sm-3">Apoio</dt>
+                    <dd class="col-sm-9">
+                        @foreach ($ordem->apoio as $apoio)
+                            <div>{{ $apoio->user->name }} <span class="text-body-secondary">({{ $apoio->especialidade->nome }})</span></div>
+                        @endforeach
+                    </dd>
+                @endif
 
                 <dt class="col-sm-3">Entrada</dt>
                 <dd class="col-sm-9">{{ $ordem->data_entrada->format('d/m/Y') }}</dd>
@@ -26,7 +35,10 @@
                 <dd class="col-sm-9">{{ $ordem->data_saida?->format('d/m/Y') ?? '—' }}</dd>
 
                 <dt class="col-sm-3">Status</dt>
-                <dd class="col-sm-9 mb-0"><x-status-os :status="$ordem->status" /></dd>
+                <dd class="col-sm-9"><x-status-os :status="$ordem->status" /></dd>
+
+                <dt class="col-sm-3">Relato</dt>
+                <dd class="col-sm-9 mb-0 texto-livre">{{ $ordem->observacoes ?? '—' }}</dd>
             </dl>
         </div>
     </div>
@@ -67,6 +79,12 @@
             <i class="fa-solid fa-arrow-left me-1"></i> Voltar à lista
         </a>
 
+        @can('update', $ordem)
+            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-ordem">
+                <i class="fa-solid fa-pen me-1"></i> Editar
+            </button>
+        @endcan
+
         {{-- Duas perguntas: esta pessoa PODE? e o status PERMITE? --}}
         @if ($ordem->status->podeMudarPara(App\Enums\StatusOs::Concluida) && auth()->user()->can('concluir', $ordem))
             <form method="POST" action="{{ route('ordens.concluir', $ordem) }}">
@@ -77,4 +95,12 @@
             </form>
         @endif
     </div>
+
+    @can('update', $ordem)
+        <x-modal id="modal-ordem" :titulo="'Editar OS ' . $ordem->id" :acao="route('ordens.update', $ordem)" metodo="PUT">
+            <x-selecao nome="mecanico_id" rotulo="Mecânico responsável" :opcoes="$mecanicos" :valor="$ordem->mecanico_id" />
+            <x-mecanicos-apoio :opcoes="$mecanicos" :valor="$ordem->apoio->pluck('id')" />
+            <x-texto nome="observacoes" rotulo="Relato do cliente (opcional)" :valor="$ordem->observacoes" />
+        </x-modal>
+    @endcan
 </x-layout>

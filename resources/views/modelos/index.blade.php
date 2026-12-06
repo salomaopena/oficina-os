@@ -15,7 +15,7 @@
             </select>
 
             <select name="modelo_id" class="form-select w-auto" aria-label="Modelo"
-                    data-modelos-de="filtro_marca_id" data-url="{{ route('marcas.modelos', '__MARCA__') }}">
+                    data-depende-de="filtro_marca_id" data-url="{{ route('marcas.modelos', '__ID__') }}">
                 <option value="">Todos os modelos</option>
                 @foreach ($modelosDaMarca as $opcao)
                     <option value="{{ $opcao->id }}" @selected(request('modelo_id') == $opcao->id)>{{ $opcao->nome }}</option>

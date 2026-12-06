@@ -19,6 +19,7 @@ use App\Http\Controllers\OrdemServicoController;
 use App\Http\Controllers\ServicoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VeiculoController;
+use App\Http\Controllers\VeiculosDoClienteController;
 use Illuminate\Support\Facades\Route;
 
 // Só para quem NÃO entrou
@@ -62,6 +63,7 @@ Route::middleware('auth')->group(function () {
         // Antes do resource, senão "buscar" seria lido como o número de um cliente.
         Route::get('/clientes/buscar', BuscarClientesController::class)->name('clientes.buscar');
         Route::resource('clientes', ClienteController::class);
+        Route::get('/clientes/{cliente}/veiculos', VeiculosDoClienteController::class)->name('clientes.veiculos');
         // Marcas se cadastram e editam numa janela da própria lista: não há telas create/edit.
         Route::resource('marcas', MarcaController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('modelos', ModeloController::class)->only(['index', 'store', 'update', 'destroy']);
@@ -89,6 +91,9 @@ Route::middleware('auth')->group(function () {
         ->name('ordens.')
         ->group(function () {
             Route::get('/', 'index')->name('index');
+            Route::get('/nova', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::put('/{ordem}', 'update')->whereNumber('ordem')->name('update');
             Route::get('/{ordem}', 'show')->whereNumber('ordem')->name('show');
             Route::post('/{ordem}/concluir', 'concluir')->whereNumber('ordem')->name('concluir');
         });

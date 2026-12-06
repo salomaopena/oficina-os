@@ -10,7 +10,7 @@
     </div>
     <div class="col-md-6">
         <x-selecao nome="modelo_id" rotulo="Modelo" :opcoes="$modelos" :valor="$veiculo->modelo_id"
-                   data-modelos-de="marca_id" data-url="{{ route('marcas.modelos', '__MARCA__') }}" />
+                   data-depende-de="marca_id" data-url="{{ route('marcas.modelos', '__ID__') }}" />
     </div>
 
     <div class="col-md-4">

@@ -53,6 +53,12 @@ class Veiculo extends Model
         ));
     }
 
+    /** "ABC1D23 - Fiat Uno": o que aparece nas listas de escolha. */
+    protected function identificacao(): Attribute
+    {
+        return Attribute::get(fn () => "{$this->placa} - {$this->descricao}");
+    }
+
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class)->withTrashed();

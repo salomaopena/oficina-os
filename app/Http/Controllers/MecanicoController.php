@@ -7,6 +7,7 @@ use App\Http\Requests\MecanicoRequest;
 use App\Models\Especialidade;
 use App\Models\Habilidade;
 use App\Models\Mecanico;
+use App\Models\OrdemServico;
 use App\Models\Perfil;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -68,7 +69,8 @@ class MecanicoController extends Controller
 
     public function destroy(Mecanico $mecanico): RedirectResponse
     {
-        if ($mecanico->ordens()->abertas()->exists()) {
+        // Responsável ou apoio: em qualquer papel, ordem aberta segura o mecânico.
+        if (OrdemServico::doMecanico($mecanico->id)->abertas()->exists()) {
             return back()->with('erro', 'Este mecânico tem ordens em aberto.');
         }
 

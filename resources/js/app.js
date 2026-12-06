@@ -24,24 +24,24 @@ document.querySelectorAll('form[data-confirmar]').forEach((formulario) => {
     });
 });
 
-// Select dependente: ao escolher a marca, busca os modelos dela no servidor.
-document.querySelectorAll('select[data-modelos-de]').forEach((modelos) => {
-    const marcas = document.getElementById(modelos.dataset.modelosDe);
-    const vazio = modelos.options[0].text;
+// Select dependente: ao escolher o "pai" (marca, cliente), busca os "filhos" no servidor.
+document.querySelectorAll('select[data-depende-de]').forEach((filho) => {
+    const pai = document.getElementById(filho.dataset.dependeDe);
+    const vazio = filho.options[0].text;
 
-    marcas.addEventListener('change', async () => {
-        const marcaId = marcas.value;
+    pai.addEventListener('change', async () => {
+        const paiId = pai.value;
 
-        modelos.replaceChildren(new Option(vazio, ''));
+        filho.replaceChildren(new Option(vazio, ''));
 
-        if (!marcaId) {
+        if (!paiId) {
             return;
         }
 
-        modelos.disabled = true;
+        filho.disabled = true;
 
         try {
-            const url = modelos.dataset.url.replace('__MARCA__', marcaId);
+            const url = filho.dataset.url.replace('__ID__', paiId);
             const resposta = await fetch(url, { headers: { Accept: 'application/json' } });
 
             if (!resposta.ok) {
@@ -50,15 +50,15 @@ document.querySelectorAll('select[data-modelos-de]').forEach((modelos) => {
 
             const lista = await resposta.json();
 
-            // Se a marca mudou enquanto esperávamos, esta resposta já não serve.
-            if (marcas.value === marcaId) {
-                lista.forEach((modelo) => modelos.add(new Option(modelo.nome, modelo.id)));
+            // Se a escolha mudou enquanto esperávamos, esta resposta já não serve.
+            if (pai.value === paiId) {
+                lista.forEach((item) => filho.add(new Option(item.nome, item.id)));
             }
         } catch (erro) {
             console.error(erro);
-            window.alert('Não foi possível carregar os modelos. Atualize a página e tente de novo.');
+            window.alert('Não foi possível carregar a lista. Atualize a página e tente de novo.');
         } finally {
-            modelos.disabled = false;
+            filho.disabled = false;
         }
     });
 });

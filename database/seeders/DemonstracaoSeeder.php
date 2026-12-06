@@ -56,6 +56,8 @@ class DemonstracaoSeeder extends Seeder
 
             $ordem = OrdemServico::factory()->create($dados);
 
+            $this->chamarApoio($ordem, $joao, forcarJoao: in_array($i, [7, 8]));
+
             foreach (fake()->randomElements($servicos, fake()->numberBetween(1, 3)) as $servico) {
                 $ordem->itens()->create([
                     'servico_id' => $servico->id,
@@ -66,5 +68,17 @@ class DemonstracaoSeeder extends Seeder
 
             $ordem->recalcularTotal();
         }
+    }
+
+    /** Um carro com vários problemas chama outros especialistas. */
+    private function chamarApoio(OrdemServico $ordem, Mecanico $joao, bool $forcarJoao): void
+    {
+        $outros = Mecanico::whereKeyNot($ordem->mecanico_id)->pluck('id');
+
+        $escolhidos = $forcarJoao && $ordem->mecanico_id !== $joao->id
+            ? collect([$joao->id])
+            : (fake()->boolean(35) ? $outros->random(fake()->numberBetween(1, 2))->all() : []);
+
+        $ordem->apoio()->sync($escolhidos);
     }
 }

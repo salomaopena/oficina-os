@@ -26,6 +26,12 @@ class OrdemServicoPolicy
         return $user->ehDaEquipe();
     }
 
+    /** Editar: só a equipe, e só enquanto a ordem está aberta. */
+    public function update(User $user, OrdemServico $ordem): bool
+    {
+        return $user->ehDaEquipe() && $ordem->status->estaAberta();
+    }
+
     /** Muda o status: o administrador ou o mecânico responsável. */
     public function concluir(User $user, OrdemServico $ordem): bool
     {
@@ -33,10 +39,11 @@ class OrdemServicoPolicy
             || $this->ehOMecanicoDa($user, $ordem);
     }
 
+    /** Qualquer mecânico da ordem: o responsável ou um dos de apoio. */
     private function ehOMecanicoDa(User $user, OrdemServico $ordem): bool
     {
         return $user->temPerfil(CodigoPerfil::Mecanico)
-            && $user->mecanico?->id === $ordem->mecanico_id;
+            && $ordem->envolve($user->mecanico);
     }
 
     private function ehOClienteDa(User $user, OrdemServico $ordem): bool

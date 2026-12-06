@@ -31,7 +31,16 @@
     </div>
 
     <div class="card mb-3">
-        <div class="card-header">Ordens de serviço</div>
+        <div class="card-header d-flex justify-content-between align-items-center">
+            Ordens de serviço
+            @can('create', App\Models\OrdemServico::class)
+                @if ($veiculo->ativo && ! $veiculo->trashed())
+                    <a href="{{ route('ordens.create', ['veiculo_id' => $veiculo->id]) }}" class="btn btn-sm btn-primary">
+                        <i class="fa-solid fa-plus me-1"></i> Abrir ordem
+                    </a>
+                @endif
+            @endcan
+        </div>
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <tbody>
