@@ -156,6 +156,12 @@ class OrdemServico extends Model
         ]);
     }
 
+    /** Há quantos dias o carro entrou. */
+    public function diasNaOficina(): int
+    {
+        return (int) $this->data_entrada->diffInDays(today());
+    }
+
     /** O total nunca é digitado: é sempre a soma dos itens. */
     public function recalcularTotal(): void
     {

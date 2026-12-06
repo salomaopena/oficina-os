@@ -18,6 +18,7 @@ class MenuSeeder extends Seeder
         // grupo, nome, ícone, rota, padrão que marca como ativo, perfis
         $itens = [
             ['Oficina', 'Dashboard', 'fa-gauge-high', 'dashboard', 'dashboard', $todos],
+            ['Oficina', 'Quadro', 'fa-table-columns', 'quadro', 'quadro', [...$equipe, CodigoPerfil::Mecanico]],
             ['Oficina', 'Ordens de serviço', 'fa-clipboard-list', 'ordens.index', 'ordens.*', $todos],
             ['Cadastros', 'Clientes', 'fa-address-book', 'clientes.index', 'clientes.*', $equipe],
             ['Cadastros', 'Veículos', 'fa-car', 'veiculos.index', 'veiculos.*', [...$equipe, CodigoPerfil::Cliente]],

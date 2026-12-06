@@ -14,6 +14,13 @@ class OrdemServicoPolicy
         return $user->codigosDePerfil()->isNotEmpty();
     }
 
+    /** O quadro é a tela de quem trabalha: equipe e mecânicos. */
+    public function verQuadro(User $user): bool
+    {
+        return $user->ehDaEquipe()
+            || ($user->temPerfil(CodigoPerfil::Mecanico) && $user->mecanico !== null);
+    }
+
     public function view(User $user, OrdemServico $ordem): bool
     {
         return $user->ehDaEquipe()

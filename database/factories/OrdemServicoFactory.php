@@ -17,7 +17,10 @@ class OrdemServicoFactory extends Factory
     public function definition(): array
     {
         $status = fake()->randomElement(StatusOs::cases());
-        $entrada = Carbon::instance(fake()->dateTimeBetween('-60 days', '-5 days'));
+        // Quem ainda está na oficina entrou há pouco; o que já saiu é mais antigo.
+        $entrada = Carbon::instance($status->estaAberta()
+            ? fake()->dateTimeBetween('-24 days', '-1 day')
+            : fake()->dateTimeBetween('-60 days', '-5 days'));
 
         return [
             'veiculo_id' => Veiculo::factory(),
@@ -25,9 +28,11 @@ class OrdemServicoFactory extends Factory
             'cliente_id' => fn (array $dados) => Veiculo::find($dados['veiculo_id'])->cliente_id,
             'mecanico_id' => fn () => fake()->randomElement(Mecanico::pluck('id')->all()),
             'data_entrada' => $entrada,
-            'data_saida' => $status === StatusOs::Concluida
-                ? $entrada->copy()->addDays(fake()->numberBetween(0, 4))
-                : null,
+            'data_saida' => match ($status) {
+                StatusOs::Concluida => $entrada->copy()->addDays(fake()->numberBetween(0, 4)),
+                StatusOs::Cancelada => $entrada->copy()->addDay(),
+                default => null,
+            },
             'status' => $status,
         ];
     }

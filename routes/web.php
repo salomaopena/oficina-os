@@ -18,6 +18,7 @@ use App\Http\Controllers\MeuPerfilController;
 use App\Http\Controllers\ModeloController;
 use App\Http\Controllers\ModelosDaMarcaController;
 use App\Http\Controllers\OrdemServicoController;
+use App\Http\Controllers\QuadroController;
 use App\Http\Controllers\ServicoController;
 use App\Http\Controllers\StatusDaOrdemController;
 use App\Http\Controllers\UsuarioController;
@@ -88,6 +89,9 @@ Route::middleware('auth')->group(function () {
             Route::patch('/{tipo}/{id}', 'restaurar')->whereNumber('id')->name('restaurar');
         });
     });
+
+    // O nome não começa com "ordens." para o menu não marcar os dois itens.
+    Route::get('/ordens/quadro', QuadroController::class)->name('quadro');
 
     Route::patch('/ordens/{ordem}/status', StatusDaOrdemController::class)->whereNumber('ordem')->name('ordens.status');
 

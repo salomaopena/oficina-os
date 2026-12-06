@@ -14,6 +14,10 @@ $primary-escuro: #3d6fb8;
         color: $link-color-dark !important;
     }
 
+    .border-primary {
+        border-color: $primary-escuro !important;
+    }
+
     .text-bg-primary {
         background-color: $primary-escuro !important;
     }

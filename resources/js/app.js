@@ -4,6 +4,11 @@ import './modais';
 import './busca-cliente';
 import '@fontsource-variable/inter';
 
+// O código do quadro só é baixado na página que tem um quadro.
+if (document.querySelector('[data-quadro]')) {
+    import('./quadro');
+}
+
 // Troca entre o tema claro e o escuro e guarda a escolha neste navegador.
 document.querySelectorAll('[data-alternar-tema]').forEach((botao) => {
     botao.addEventListener('click', () => {

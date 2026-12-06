@@ -102,6 +102,20 @@
     font-size: 2rem;
 }
 
+// Vários mecânicos na mesma ordem: as fotos se sobrepõem um pouco
+.equipe-avatares {
+    display: inline-flex;
+    align-items: center;
+
+    .avatar {
+        box-shadow: 0 0 0 2px var(--bs-body-bg);
+    }
+
+    > * + * {
+        margin-left: -.45rem;
+    }
+}
+
 // Placa do veículo
 .placa {
     display: inline-block;
