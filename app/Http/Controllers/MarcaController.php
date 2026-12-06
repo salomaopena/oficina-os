@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MarcaRequest;
 use App\Models\Marca;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MarcaController extends Controller
@@ -17,25 +16,17 @@ class MarcaController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(MarcaRequest $request): RedirectResponse
     {
-        $dados = $request->validate([
-            'nome' => ['required', 'string', 'max:50', 'unique:marcas,nome'],
-        ]);
-
-        Marca::create($dados);
+        // Se chegou aqui, os dados já passaram pela validação.
+        Marca::create($request->validated());
 
         return redirect()->route('marcas.index')->with('sucesso', 'Marca cadastrada.');
     }
 
-    public function update(Request $request, Marca $marca): RedirectResponse
+    public function update(MarcaRequest $request, Marca $marca): RedirectResponse
     {
-        $dados = $request->validate([
-            // ignore(): a própria marca não conta como "nome repetido".
-            'nome' => ['required', 'string', 'max:50', Rule::unique('marcas', 'nome')->ignore($marca)],
-        ]);
-
-        $marca->update($dados);
+        $marca->update($request->validated());
 
         return redirect()->route('marcas.index')->with('sucesso', 'Marca atualizada.');
     }

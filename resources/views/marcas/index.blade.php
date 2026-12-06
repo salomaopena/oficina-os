@@ -45,13 +45,6 @@
 
     {{-- Uma janela só, para criar e para editar. --}}
     <x-modal id="modal-marca" titulo="Nova marca" :acao="route('marcas.store')">
-        <div class="mb-3">
-            <label for="nome" class="form-label">Nome</label>
-            <input type="text" id="nome" name="nome" value="{{ old('nome') }}"
-                   class="form-control @error('nome') is-invalid @enderror" maxlength="50">
-            @error('nome')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-        </div>
+        <x-campo nome="nome" rotulo="Nome" maxlength="50" />
     </x-modal>
 </x-layout>
