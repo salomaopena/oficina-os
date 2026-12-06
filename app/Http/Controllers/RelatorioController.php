@@ -19,6 +19,7 @@ class RelatorioController extends Controller
             'relatorio' => $relatorio,
             'resumo' => $relatorio->resumo(),
             'porMecanico' => $relatorio->porMecanico(),
+            'produtividade' => $relatorio->produtividade(),
             'itens' => $relatorio->itensQueMaisRenderam(),
         ]);
     }

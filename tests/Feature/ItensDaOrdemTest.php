@@ -128,3 +128,83 @@ it('não lança item em ordem encerrada', function () {
 
     expect($this->ordem->itens()->count())->toBe(0);
 });
+
+describe('quem executa o serviço', function () {
+    it('sem escolha, o executor é o responsável da ordem', function () {
+        entrarComo(CodigoPerfil::Atendente);
+        $servico = Servico::factory()->create();
+
+        $this->post("/ordens/{$this->ordem->id}/itens", ['servico_id' => $servico->id, 'quantidade' => 1])
+            ->assertSessionHasNoErrors();
+
+        expect($this->ordem->itens()->sole()->mecanico_id)->toBe($this->ordem->mecanico_id);
+    });
+
+    it('aceita um mecânico de apoio como executor', function () {
+        entrarComo(CodigoPerfil::Atendente);
+        $apoio = usuarioCom(CodigoPerfil::Mecanico)->mecanico;
+        $this->ordem->apoio()->attach($apoio->id);
+        $servico = Servico::factory()->create();
+
+        $this->post("/ordens/{$this->ordem->id}/itens", [
+            'servico_id' => $servico->id, 'quantidade' => 1, 'mecanico_id' => $apoio->id,
+        ])->assertSessionHasNoErrors();
+
+        expect($this->ordem->itens()->sole()->mecanico_id)->toBe($apoio->id);
+    });
+
+    it('recusa um executor que não é da equipe desta ordem', function () {
+        entrarComo(CodigoPerfil::Atendente);
+        $forasteiro = usuarioCom(CodigoPerfil::Mecanico)->mecanico;
+        $servico = Servico::factory()->create();
+
+        $this->post("/ordens/{$this->ordem->id}/itens", [
+            'servico_id' => $servico->id, 'quantidade' => 1, 'mecanico_id' => $forasteiro->id,
+        ])->assertSessionHasErrors('mecanico_id');
+
+        expect($this->ordem->itens()->count())->toBe(0);
+    });
+
+    it('peça não tem executor, mesmo que o formulário mande um', function () {
+        entrarComo(CodigoPerfil::Atendente);
+        $peca = Servico::factory()->peca(estoque: 5)->create();
+
+        $this->post("/ordens/{$this->ordem->id}/itens", [
+            'servico_id' => $peca->id, 'quantidade' => 1, 'mecanico_id' => $this->ordem->mecanico_id,
+        ])->assertSessionHasNoErrors();
+
+        expect($this->ordem->itens()->sole()->mecanico_id)->toBeNull();
+    });
+
+    it('o mesmo serviço por executores diferentes são linhas diferentes', function () {
+        entrarComo(CodigoPerfil::Atendente);
+        $apoio = usuarioCom(CodigoPerfil::Mecanico)->mecanico;
+        $this->ordem->apoio()->attach($apoio->id);
+        $servico = Servico::factory()->create();
+        $url = "/ordens/{$this->ordem->id}/itens";
+
+        $this->post($url, ['servico_id' => $servico->id, 'quantidade' => 1]);
+        $this->post($url, ['servico_id' => $servico->id, 'quantidade' => 2]);
+        $this->post($url, ['servico_id' => $servico->id, 'quantidade' => 1, 'mecanico_id' => $apoio->id]);
+
+        expect($this->ordem->itens()->count())->toBe(2)
+            ->and($this->ordem->itens()->where('mecanico_id', $this->ordem->mecanico_id)->sole()->quantidade)->toBe(3);
+    });
+
+    it('a coluna "Executado por" é da equipe: o cliente não a vê', function () {
+        $servico = Servico::factory()->create(['nome' => 'Alinhamento']);
+        $this->ordem->mecanico->user->update(['name' => 'Executor Exato']);
+        $this->ordem->itens()->create([
+            'servico_id' => $servico->id, 'quantidade' => 1, 'preco_unitario' => 50, 'mecanico_id' => $this->ordem->mecanico_id,
+        ]);
+
+        $this->actingAs(usuarioCom(CodigoPerfil::Atendente))->get("/ordens/{$this->ordem->id}")
+            ->assertSee('Executado por')->assertSee('Executor Exato');
+
+        $dono = usuarioCom(CodigoPerfil::Cliente);
+        $this->ordem->update(['cliente_id' => $dono->cliente->id]);
+
+        $this->actingAs($dono)->get("/ordens/{$this->ordem->id}")
+            ->assertOk()->assertSee('Alinhamento')->assertDontSee('Executado por');
+    });
+});

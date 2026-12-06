@@ -15,9 +15,9 @@ use Illuminate\Support\Facades\DB;
  */
 class ItensDaOrdem
 {
-    public function adicionar(OrdemServico $ordem, int $servicoId, int $quantidade): ItemOs
+    public function adicionar(OrdemServico $ordem, int $servicoId, int $quantidade, ?int $mecanicoId = null): ItemOs
     {
-        return DB::transaction(function () use ($ordem, $servicoId, $quantidade) {
+        return DB::transaction(function () use ($ordem, $servicoId, $quantidade, $mecanicoId) {
             $ordem = $this->travarOrdemAberta($ordem);
 
             // lockForUpdate: quem chegar depois ESPERA, e lê o estoque já atualizado.
@@ -31,9 +31,13 @@ class ItensDaOrdem
                 $servico->decrement('estoque', $quantidade);
             }
 
-            // Mesmo item pelo mesmo preço? Somamos a quantidade em vez de repetir a linha.
+            // Só mão de obra tem executor. Sem escolha, é o responsável da ordem.
+            $executor = $servico->tipo === TipoServico::Servico ? ($mecanicoId ?? $ordem->mecanico_id) : null;
+
+            // Mesmo item, mesmo preço e mesmo executor? Somamos a quantidade em vez de repetir a linha.
             $item = $ordem->itens()->firstOrNew([
                 'servico_id' => $servico->id,
+                'mecanico_id' => $executor,
                 // O preço vem do catálogo (nunca do formulário) e fica congelado no item.
                 'preco_unitario' => $servico->preco,
             ]);

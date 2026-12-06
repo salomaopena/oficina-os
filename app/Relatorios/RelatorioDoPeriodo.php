@@ -3,6 +3,7 @@
 namespace App\Relatorios;
 
 use App\Enums\StatusOs;
+use App\Enums\TipoServico;
 use App\Models\ItemOs;
 use App\Models\Mecanico;
 use App\Models\OrdemServico;
@@ -61,6 +62,35 @@ class RelatorioDoPeriodo
             'nome' => $mecanicos[$linha->mecanico_id]->user->name,
             'quantidade' => (int) $linha->quantidade,
             'total' => (float) $linha->total,
+        ]);
+    }
+
+    /**
+     * A mão de obra de cada mecânico: o que ELE executou, item por item.
+     * Diferente do porMecanico, aqui nada se repete: cada item tem um só executor,
+     * então a soma das linhas bate com o total de serviços do período.
+     * A comissão é um percentual combinado com a oficina (config).
+     */
+    public function produtividade(): Collection
+    {
+        $linhas = ItemOs::query()
+            ->whereHas('ordemServico', fn (Builder $q) => $this->noPeriodo($q, StatusOs::Concluida))
+            ->whereHas('servico', fn (Builder $q) => $q->withTrashed()->where('tipo', TipoServico::Servico))
+            ->toBase()
+            ->selectRaw('mecanico_id, count(*) as itens, sum(subtotal) as total')
+            ->groupBy('mecanico_id')
+            ->orderByDesc('total')
+            ->get();
+
+        $mecanicos = Mecanico::withTrashed()->with('user')->findMany($linhas->pluck('mecanico_id')->filter())->keyBy('id');
+        $percentual = (float) config('oficina.comissao');
+
+        return $linhas->map(fn (object $linha) => [
+            // Itens lançados antes da aula 65 não têm executor.
+            'nome' => $linha->mecanico_id ? $mecanicos[$linha->mecanico_id]->user->name : 'Não informado',
+            'itens' => (int) $linha->itens,
+            'total' => (float) $linha->total,
+            'comissao' => $linha->mecanico_id ? round((float) $linha->total * $percentual / 100, 2) : null,
         ]);
     }
 

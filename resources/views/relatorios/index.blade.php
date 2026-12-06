@@ -130,4 +130,41 @@
             </div>
         </div>
     </div>
+
+    <div class="card mt-3">
+        <div class="card-header">Mão de obra por mecânico <span class="text-body-secondary fw-normal">(quem executou, item por item)</span></div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Mecânico</th>
+                        <th class="text-end">Serviços</th>
+                        <th class="text-end">Mão de obra</th>
+                        <th class="text-end">Comissão ({{ rtrim(rtrim(number_format(config('oficina.comissao'), 2, ',', ''), '0'), ',') }}%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($produtividade as $linha)
+                        <tr>
+                            <td>{{ $linha['nome'] }}</td>
+                            <td class="text-end">{{ $linha['itens'] }}</td>
+                            <td class="text-end text-nowrap"><x-moeda :valor="$linha['total']" /></td>
+                            <td class="text-end text-nowrap">
+                                @if (! is_null($linha['comissao']))
+                                    <x-moeda :valor="$linha['comissao']" />
+                                @else
+                                    —
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4"><x-vazio icone="fa-wrench">Nenhum serviço concluído no período.</x-vazio></td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer small text-body-secondary">
+            Cada serviço tem um só executor: aqui as linhas somam o total de mão de obra do período, sem repetir.
+        </div>
+    </div>
 </x-layout>

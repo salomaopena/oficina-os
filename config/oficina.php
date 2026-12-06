@@ -9,6 +9,9 @@ return [
     // NUNCA ligue em um servidor com dados de verdade.
     'demo' => (bool) env('OFICINA_DEMO', false),
 
+    // Percentual da mão de obra que o mecânico recebe. Combine com a oficina e ajuste no .env.
+    'comissao' => (float) env('OFICINA_COMISSAO', 30),
+
     'nome' => env('OFICINA_NOME', 'Oficina OS'),
     'documento' => env('OFICINA_CNPJ', '00.000.000/0001-00'),
     'endereco' => env('OFICINA_ENDERECO', 'Rua das Ferramentas, 100 - Centro'),

@@ -13,6 +13,9 @@
             <thead>
                 <tr>
                     <th>Item</th>
+                    @can('verBastidores', $ordem)
+                        <th>Executado por</th>
+                    @endcan
                     <th class="text-end">Qtd.</th>
                     <th class="text-end">Preço</th>
                     <th class="text-end">Subtotal</th>
@@ -25,6 +28,9 @@
                 @forelse ($ordem->itens as $item)
                     <tr>
                         <td>{{ $item->servico->nome }}</td>
+                        @can('verBastidores', $ordem)
+                            <td>{{ $item->mecanico?->user->name ?? '—' }}</td>
+                        @endcan
                         <td class="text-end">{{ $item->quantidade }}</td>
                         <td class="text-end">
                             <x-moeda :valor="$item->preco_unitario" />
@@ -42,13 +48,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5"><x-vazio icone="fa-screwdriver-wrench">Nenhum item lançado.</x-vazio></td>
+                        <td colspan="6"><x-vazio icone="fa-screwdriver-wrench">Nenhum item lançado.</x-vazio></td>
                     </tr>
                 @endforelse
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="3" class="text-end">Total</th>
+                    <th colspan="{{ auth()->user()->can('verBastidores', $ordem) ? 4 : 3 }}" class="text-end">Total</th>
                     <th class="text-end"><x-moeda :valor="$ordem->total" /></th>
                     @can('gerenciarItens', $ordem)
                         <th></th>
@@ -63,6 +69,7 @@
     <x-modal id="modal-item" titulo="Adicionar serviço ou peça" :acao="route('ordens.itens.store', $ordem)"
              botao="Adicionar" icone="fa-plus">
         <x-selecao nome="servico_id" rotulo="Serviço ou peça" :opcoes="$catalogo" />
+        <x-selecao nome="mecanico_id" rotulo="Quem executa (só serviços)" :opcoes="$equipe" vazio="O mecânico responsável" />
         <x-campo nome="quantidade" rotulo="Quantidade" tipo="number" valor="1" min="1" />
     </x-modal>
 @endcan

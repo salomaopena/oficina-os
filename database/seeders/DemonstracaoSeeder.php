@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\StatusOs;
+use App\Enums\TipoServico;
 use App\Models\Cliente;
 use App\Models\Habilidade;
 use App\Models\Mecanico;
@@ -102,9 +103,14 @@ class DemonstracaoSeeder extends Seeder
 
         $this->chamarApoio($ordem, $semApoio);
 
+        // Quem pode ter executado: o responsável e o apoio.
+        $equipe = $ordem->apoio()->pluck('mecanicos.id')->push($ordem->mecanico_id)->all();
+
         foreach (fake()->randomElements($servicos, fake()->numberBetween(1, 3)) as $servico) {
             $ordem->itens()->create([
                 'servico_id' => $servico->id,
+                // Só mão de obra tem executor.
+                'mecanico_id' => $servico->tipo === TipoServico::Servico ? fake()->randomElement($equipe) : null,
                 'quantidade' => fake()->numberBetween(1, 2),
                 'preco_unitario' => $servico->preco,
             ]);

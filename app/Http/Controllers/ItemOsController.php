@@ -16,7 +16,7 @@ class ItemOsController extends Controller
 
     public function store(ItemOsRequest $request, OrdemServico $ordem): RedirectResponse
     {
-        $item = $this->itens->adicionar($ordem, $request->integer('servico_id'), $request->integer('quantidade'));
+        $item = $this->itens->adicionar($ordem, $request->integer('servico_id'), $request->integer('quantidade'), $request->integer('mecanico_id') ?: null);
 
         return back()->with('sucesso', "{$item->servico->nome} adicionado à ordem.");
     }

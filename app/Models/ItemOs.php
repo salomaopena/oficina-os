@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Table('itens_os')]
-#[Fillable(['servico_id', 'quantidade', 'preco_unitario'])]
+#[Fillable(['servico_id', 'mecanico_id', 'quantidade', 'preco_unitario'])]
 class ItemOs extends Model
 {
     /** Criou, mudou ou apagou um item? O total da ordem é refeito sozinho. */
@@ -39,6 +39,12 @@ class ItemOs extends Model
     public function ordemServico(): BelongsTo
     {
         return $this->belongsTo(OrdemServico::class);
+    }
+
+    /** Quem executou (só serviços; peça e item antigo ficam sem). */
+    public function mecanico(): BelongsTo
+    {
+        return $this->belongsTo(Mecanico::class)->withTrashed();
     }
 
     public function servico(): BelongsTo

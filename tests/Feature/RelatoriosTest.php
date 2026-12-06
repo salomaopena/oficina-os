@@ -87,3 +87,65 @@ it('conta a ordem para o responsável e para o apoio, e o CSV lista a equipe', f
 
     expect($csv)->toContain('"Chefe Carlos";"Funileiro Fabio"');
 });
+
+describe('mão de obra por mecânico', function () {
+    /** Uma ordem concluída hoje, com um item de cada vez. */
+    function ordemConcluidaCom(array $itens): void
+    {
+        $ordem = umaOrdem(['status' => StatusOs::Concluida, 'data_saida' => today()]);
+
+        foreach ($itens as [$servico, $executor, $preco]) {
+            $ordem->itens()->create([
+                'servico_id' => $servico->id, 'quantidade' => 1, 'preco_unitario' => $preco, 'mecanico_id' => $executor,
+            ]);
+        }
+    }
+
+    it('soma o que cada um executou, sem repetir, e calcula a comissão', function () {
+        config(['oficina.comissao' => 30]);
+        $ana = usuarioCom(CodigoPerfil::Mecanico);
+        $ana->update(['name' => 'Ana Executora']);
+        $bia = usuarioCom(CodigoPerfil::Mecanico);
+        $bia->update(['name' => 'Bia Executora']);
+        $servico = Servico::factory()->create();
+
+        ordemConcluidaCom([[$servico, $ana->mecanico->id, 100], [$servico, $bia->mecanico->id, 200]]);
+        ordemConcluidaCom([[$servico, $ana->mecanico->id, 50]]);
+
+        $linhas = (new RelatorioDoPeriodo(today(), today()))->produtividade()->keyBy('nome');
+
+        expect($linhas['Ana Executora'])->toMatchArray(['itens' => 2, 'total' => 150.0, 'comissao' => 45.0])
+            ->and($linhas['Bia Executora'])->toMatchArray(['itens' => 1, 'total' => 200.0, 'comissao' => 60.0])
+            ->and($linhas->sum('total'))->toBe(350.0);
+    });
+
+    it('não conta peças, ordens canceladas nem itens fora do período', function () {
+        $ana = usuarioCom(CodigoPerfil::Mecanico);
+        $servico = Servico::factory()->create();
+        $peca = Servico::factory()->peca(estoque: 9)->create();
+
+        ordemConcluidaCom([[$peca, null, 999]]);
+
+        $cancelada = umaOrdem(['status' => StatusOs::Cancelada, 'data_saida' => today()]);
+        $cancelada->itens()->create(['servico_id' => $servico->id, 'quantidade' => 1, 'preco_unitario' => 500, 'mecanico_id' => $ana->mecanico->id]);
+
+        $antiga = umaOrdem(['status' => StatusOs::Concluida, 'data_saida' => today()->subMonths(2)]);
+        $antiga->itens()->create(['servico_id' => $servico->id, 'quantidade' => 1, 'preco_unitario' => 700, 'mecanico_id' => $ana->mecanico->id]);
+
+        expect((new RelatorioDoPeriodo(today(), today()))->produtividade())->toHaveCount(0);
+    });
+
+    it('serviço antigo, sem executor, aparece como "Não informado" e sem comissão', function () {
+        ordemConcluidaCom([[Servico::factory()->create(), null, 80]]);
+
+        $linha = (new RelatorioDoPeriodo(today(), today()))->produtividade()->sole();
+
+        expect($linha)->toMatchArray(['nome' => 'Não informado', 'total' => 80.0, 'comissao' => null]);
+    });
+
+    it('aparece na tela só para o administrador', function () {
+        entrarComo(CodigoPerfil::Admin);
+
+        $this->get('/relatorios')->assertOk()->assertSee('Mão de obra por mecânico');
+    });
+});

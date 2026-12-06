@@ -106,7 +106,7 @@ class OrdemServicoController extends Controller
         Gate::authorize('view', $ordem);
 
         $ordem->load([
-            'cliente.user', 'veiculo.modelo.marca', 'itens.servico', 'historico.user',
+            'cliente.user', 'veiculo.modelo.marca', 'itens.servico', 'itens.mecanico.user', 'historico.user',
             'mecanico.user', 'mecanico.especialidade', 'apoio.user', 'apoio.especialidade',
         ]);
 
@@ -114,6 +114,8 @@ class OrdemServicoController extends Controller
             'ordem' => $ordem,
             // A lista só é montada para quem pode editar.
             'mecanicos' => Gate::allows('update', $ordem) ? $this->mecanicosDisponiveis() : [],
+            // Quem pode executar um serviço desta ordem: a equipe dela.
+            'equipe' => $ordem->equipe()->mapWithKeys(fn (Mecanico $m) => [$m->id => "{$m->user->name} ({$m->especialidade->nome})"]),
             'catalogo' => Servico::where('ativo', true)
                 ->orderBy('nome')
                 ->get()
