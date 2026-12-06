@@ -86,6 +86,10 @@
                 @include('ordens._pagamentos')
             @endcan
 
+            @can('verOrcamento', $ordem)
+                @include('ordens._orcamento')
+            @endcan
+
             @include('ordens._fotos')
 
             @include('ordens._historico')

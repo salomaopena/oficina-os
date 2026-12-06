@@ -20,6 +20,8 @@ use App\Http\Controllers\MecanicoController;
 use App\Http\Controllers\MeuPerfilController;
 use App\Http\Controllers\ModeloController;
 use App\Http\Controllers\ModelosDaMarcaController;
+use App\Http\Controllers\OrcamentoController;
+use App\Http\Controllers\OrcamentoPublicoController;
 use App\Http\Controllers\OrdemPdfController;
 use App\Http\Controllers\OrdemServicoController;
 use App\Http\Controllers\PagamentoController;
@@ -35,6 +37,16 @@ use Illuminate\Support\Facades\Route;
 
 // Pública: o visitante vê a apresentação da oficina; quem entrou vê o painel.
 Route::get('/', InicioController::class)->name('dashboard');
+
+// Orçamento: o cliente responde SEM login, só com o link assinado que recebeu por e-mail.
+// "signed" confere a assinatura e a validade; o throttle freia quem tentar adivinhar.
+Route::middleware(['signed', 'throttle:30,1'])
+    ->controller(OrcamentoPublicoController::class)
+    ->prefix('orcamento/{orcamento}')
+    ->group(function () {
+        Route::get('/', 'mostrar')->name('orcamentos.mostrar');
+        Route::post('/', 'responder')->name('orcamentos.decidir');
+    });
 
 // Só para quem NÃO entrou
 Route::middleware('guest')->controller(LoginController::class)->group(function () {
@@ -153,6 +165,8 @@ Route::middleware('auth')->group(function () {
             Route::post('/', 'store')->name('store');
             Route::delete('/{item}', 'destroy')->name('destroy');
         });
+
+    Route::post('/ordens/{ordem}/orcamentos', OrcamentoController::class)->name('ordens.orcamentos.store');
 
     // A foto tem o mesmo dono que a ordem: o controller confere (e a Policy decide quem vê).
     Route::controller(FotoOsController::class)

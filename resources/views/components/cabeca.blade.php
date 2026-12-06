@@ -1,4 +1,4 @@
-@props(['titulo', 'descricao' => null])
+@props(['titulo', 'descricao' => null, 'privada' => false])
 
 {{-- O <head> de todas as páginas do sistema. --}}
 <head>
@@ -7,6 +7,11 @@
     {{-- O JavaScript lê o token daqui. Uma página de erro pode não ter sessão. --}}
     @if (request()->hasSession())
         <meta name="csrf-token" content="{{ csrf_token() }}">
+    @endif
+    @if ($privada)
+        {{-- Página aberta por um link secreto: fora do Google e sem entregar o endereço a quem o cliente visitar depois. --}}
+        <meta name="robots" content="noindex, nofollow">
+        <meta name="referrer" content="no-referrer">
     @endif
     <title>{{ $titulo }} - {{ config('app.name') }}</title>
     @if ($descricao)

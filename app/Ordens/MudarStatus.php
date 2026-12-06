@@ -24,6 +24,14 @@ class MudarStatus
                 throw new RegraDaOficina("Uma ordem \"{$anterior->rotulo()}\" não pode passar para \"{$novo->rotulo()}\".");
             }
 
+            // Regra opcional da oficina: o serviço só começa com o orçamento aprovado.
+            if (config('oficina.exigir_aprovacao')
+                && $anterior === StatusOs::Pendente
+                && in_array($novo, [StatusOs::EmAndamento, StatusOs::Concluida], true)
+                && ! $atual->orcamentoAprovado()) {
+                throw new RegraDaOficina('Esta oficina só começa o serviço depois que o cliente aprova o orçamento.');
+            }
+
             if ($novo === StatusOs::Concluida && ! $atual->itens()->exists()) {
                 throw new RegraDaOficina('Lance ao menos um serviço ou peça antes de concluir.');
             }

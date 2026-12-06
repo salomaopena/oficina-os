@@ -30,6 +30,7 @@ enum Permissao: string
     case PagamentosEstornar = 'pagamentos.estornar';
     case FotosEnviar = 'fotos.enviar';
     case FotosExcluir = 'fotos.excluir';
+    case OrcamentosEnviar = 'orcamentos.enviar';
 
     case ServicosGerir = 'servicos.gerir';
     case EstoqueGerir = 'estoque.gerir';
@@ -58,6 +59,7 @@ enum Permissao: string
             self::PagamentosEstornar => 'Estornar pagamentos',
             self::FotosEnviar => 'Enviar fotos para a ordem',
             self::FotosExcluir => 'Excluir fotos da ordem',
+            self::OrcamentosEnviar => 'Enviar orçamento para o cliente aprovar',
             self::ServicosGerir => 'Gerir serviços e peças',
             self::EstoqueGerir => 'Gerir o estoque',
             self::MecanicosGerir => 'Gerir mecânicos, especialidades e habilidades',
@@ -74,7 +76,7 @@ enum Permissao: string
             self::VeiculosVer, self::VeiculosCriar, self::VeiculosEditar, self::VeiculosExcluir => 'Veículos',
             self::MarcasGerir, self::ModelosGerir => 'Marcas e modelos',
             self::OrdensCriar, self::OrdensEditar, self::PagamentosReceber, self::PagamentosEstornar,
-            self::FotosEnviar, self::FotosExcluir => 'Ordens, pagamentos e fotos',
+            self::FotosEnviar, self::FotosExcluir, self::OrcamentosEnviar => 'Ordens e atendimento',
             self::ServicosGerir, self::EstoqueGerir, self::MecanicosGerir => 'Catálogo e equipe',
             self::RelatoriosVer, self::ReceberVer, self::LixeiraGerir => 'Administração',
         };
@@ -90,7 +92,7 @@ enum Permissao: string
             self::ClientesVer, self::ClientesCriar, self::ClientesEditar, self::ClientesExcluir,
             self::VeiculosCriar, self::VeiculosEditar, self::VeiculosExcluir,
             self::MarcasGerir, self::ModelosGerir,
-            self::OrdensCriar, self::OrdensEditar, self::PagamentosReceber => $equipe,
+            self::OrdensCriar, self::OrdensEditar, self::PagamentosReceber, self::OrcamentosEnviar => $equipe,
             self::VeiculosVer => [...$equipe, CodigoPerfil::Cliente],
             // O mecânico fotografa o que encontra: o privilégio abre a ação, a ordem dele limita onde.
             self::FotosEnviar => [...$equipe, CodigoPerfil::Mecanico],

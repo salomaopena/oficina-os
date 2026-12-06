@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CodigoPerfil;
+use App\Enums\SituacaoDoOrcamento;
 use App\Enums\SituacaoPagamento;
 use App\Enums\StatusOs;
 use App\Models\Concerns\TemCodigoNaUrl;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
 
@@ -82,6 +84,44 @@ class OrdemServico extends Model
     public function itens(): HasMany
     {
         return $this->hasMany(ItemOs::class);
+    }
+
+    /** Cada envio de orçamento é uma linha: o último é o que vale. */
+    public function orcamentos(): HasMany
+    {
+        return $this->hasMany(Orcamento::class)->oldest('id');
+    }
+
+    public function orcamentoAtual(): HasOne
+    {
+        return $this->hasOne(Orcamento::class)->latestOfMany();
+    }
+
+    /**
+     * A impressão digital do que foi proposto: serviço, quantidade e preço de cada item.
+     * Se qualquer um mudar, a assinatura muda, e a aprovação antiga deixa de valer.
+     */
+    public function assinaturaDosItens(): string
+    {
+        $itens = $this->itens()->orderBy('servico_id')->orderBy('id')->get(['servico_id', 'quantidade', 'preco_unitario'])
+            ->map(fn (ItemOs $item) => [$item->servico_id, (int) $item->quantidade, number_format((float) $item->preco_unitario, 2, '.', '')])
+            ->all();
+
+        return hash('sha256', json_encode($itens));
+    }
+
+    /** O último orçamento enviado, já ligado a esta ordem (a situação dele depende dos itens dela). */
+    public function orcamentoVigente(): ?Orcamento
+    {
+        $orcamento = $this->relationLoaded('orcamentoAtual') ? $this->orcamentoAtual : $this->orcamentoAtual()->first();
+
+        return $orcamento?->setRelation('ordemServico', $this);
+    }
+
+    /** O cliente aprovou, e o que aprovou ainda é o que está na ordem. */
+    public function orcamentoAprovado(): bool
+    {
+        return $this->orcamentoVigente()?->situacao() === SituacaoDoOrcamento::Aprovado;
     }
 
     public function fotos(): HasMany

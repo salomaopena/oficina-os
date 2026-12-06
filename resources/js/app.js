@@ -113,3 +113,25 @@ document.querySelectorAll('[data-mostrar-quando]').forEach((bloco) => {
     controle.addEventListener('change', atualizar);
     atualizar();
 });
+
+// Botão "Copiar": leva o texto de um campo para a área de transferência.
+document.addEventListener('click', async (evento) => {
+    const botao = evento.target.closest('[data-copiar]');
+
+    if (!botao) {
+        return;
+    }
+
+    const campo = document.querySelector(botao.dataset.copiar);
+
+    try {
+        await navigator.clipboard.writeText(campo.value);
+    } catch {
+        campo.select(); // sem permissão para copiar sozinho: deixa o texto marcado
+        return;
+    }
+
+    const original = botao.innerHTML;
+    botao.textContent = 'Copiado!';
+    setTimeout(() => (botao.innerHTML = original), 1800);
+});

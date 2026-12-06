@@ -45,15 +45,27 @@ class User extends Authenticatable
         ];
     }
 
+    /** Os nomes sem o tratamento: "Dr. Ana Souza" vira ["Ana", "Souza"]. */
+    private function nomes(): Collection
+    {
+        return Str::of($this->name)
+            ->replaceMatches('/^(Sr|Sra|Srta|Dr|Dra)\.\s+/u', '')
+            ->explode(' ')
+            ->filter()
+            ->values();
+    }
+
+    /** "Dr. Ana Souza" vira "Ana": o que cabe numa saudação. */
+    protected function primeiroNome(): Attribute
+    {
+        return Attribute::get(fn () => (string) $this->nomes()->first());
+    }
+
     /** "João Mecânico" vira "JM": o que aparece no lugar da foto. */
     protected function iniciais(): Attribute
     {
         return Attribute::get(function () {
-            $nomes = Str::of($this->name)
-                ->replaceMatches('/^(Sr|Sra|Srta|Dr|Dra)\.\s+/u', '') // "Dr. Ana" começa em Ana
-                ->explode(' ')
-                ->filter()
-                ->values();
+            $nomes = $this->nomes();
 
             $letras = Str::substr((string) $nomes->first(), 0, 1)
                 .($nomes->count() > 1 ? Str::substr($nomes->last(), 0, 1) : '');

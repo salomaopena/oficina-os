@@ -7,6 +7,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -22,6 +23,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // Quem erra a senha atual não pode ter o que digitou devolvido na página (nem guardado na sessão).
         $exceptions->dontFlash(['senha_atual']);
+
+        // Link de orçamento adulterado ou vencido: explicar o que fazer, em vez de um "403" seco.
+        $exceptions->render(function (InvalidSignatureException $erro, Request $request) {
+            if ($request->is('orcamento/*')) {
+                return response()->view('orcamentos.link-invalido', status: 403);
+            }
+        });
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

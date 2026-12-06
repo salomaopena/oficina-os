@@ -102,6 +102,20 @@ class OrdemServicoPolicy
         return $user->pode(Permissao::FotosExcluir) && $this->view($user, $ordem);
     }
 
+    /** Quem enxerga a ordem vê em que pé está o orçamento. O link, só quem o envia. */
+    public function verOrcamento(User $user, OrdemServico $ordem): bool
+    {
+        return $this->view($user, $ordem);
+    }
+
+    /** Só uma ordem pendente tem o que orçar: depois que o serviço começa, o combinado está feito. */
+    public function enviarOrcamento(User $user, OrdemServico $ordem): bool
+    {
+        return $user->pode(Permissao::OrcamentosEnviar)
+            && $this->view($user, $ordem)
+            && $ordem->status === StatusOs::Pendente;
+    }
+
     public function anotar(User $user, OrdemServico $ordem): bool
     {
         return $ordem->status->estaAberta() && $this->verBastidores($user, $ordem);

@@ -17,5 +17,11 @@ return [
     'endereco' => env('OFICINA_ENDERECO', 'Rua das Ferramentas, 100 - Centro'),
     'telefone' => env('OFICINA_TELEFONE', '(11) 0000-0000'),
     'email' => env('OFICINA_EMAIL', 'contato@oficina.test'),
+    // Quantos dias o cliente tem para responder ao orçamento pelo link.
+    'orcamento_dias' => (int) env('OFICINA_ORCAMENTO_DIAS', 7),
+
+    // Ligado: a ordem só começa depois que o cliente aprovou o orçamento. Desligado: o orçamento é só um aviso.
+    'exigir_aprovacao' => (bool) env('OFICINA_EXIGIR_APROVACAO', false),
+
     'horario' => env('OFICINA_HORARIO', 'Segunda a sexta, das 8h às 18h · Sábado, das 8h às 12h'),
 ];
