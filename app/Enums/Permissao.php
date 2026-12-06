@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * O catálogo de privilégios. O perfil dá um conjunto padrão; o administrador
+ * pode conceder ou retirar privilégios de uma pessoa, um a um.
+ *
+ * O perfil continua decidindo QUAIS DADOS a pessoa enxerga (o mecânico só vê as
+ * suas ordens, o cliente só os seus carros). O privilégio decide o QUE ela pode FAZER.
+ */
+enum Permissao: string
+{
+    case ClientesVer = 'clientes.ver';
+    case ClientesCriar = 'clientes.criar';
+    case ClientesEditar = 'clientes.editar';
+    case ClientesExcluir = 'clientes.excluir';
+
+    case VeiculosVer = 'veiculos.ver';
+    case VeiculosCriar = 'veiculos.criar';
+    case VeiculosEditar = 'veiculos.editar';
+    case VeiculosExcluir = 'veiculos.excluir';
+
+    case MarcasGerir = 'marcas.gerir';
+    case ModelosGerir = 'modelos.gerir';
+
+    case OrdensCriar = 'ordens.criar';
+    case OrdensEditar = 'ordens.editar';
+    case PagamentosReceber = 'pagamentos.receber';
+    case PagamentosEstornar = 'pagamentos.estornar';
+
+    case ServicosGerir = 'servicos.gerir';
+    case EstoqueGerir = 'estoque.gerir';
+    case MecanicosGerir = 'mecanicos.gerir';
+
+    case RelatoriosVer = 'relatorios.ver';
+    case ReceberVer = 'receber.ver';
+    case LixeiraGerir = 'lixeira.gerir';
+
+    public function nome(): string
+    {
+        return match ($this) {
+            self::ClientesVer => 'Ver clientes',
+            self::ClientesCriar => 'Cadastrar clientes',
+            self::ClientesEditar => 'Editar clientes',
+            self::ClientesExcluir => 'Excluir clientes',
+            self::VeiculosVer => 'Ver veículos',
+            self::VeiculosCriar => 'Cadastrar veículos',
+            self::VeiculosEditar => 'Editar veículos',
+            self::VeiculosExcluir => 'Excluir veículos',
+            self::MarcasGerir => 'Gerir marcas',
+            self::ModelosGerir => 'Gerir modelos',
+            self::OrdensCriar => 'Abrir ordens de serviço',
+            self::OrdensEditar => 'Editar ordens e lançar itens',
+            self::PagamentosReceber => 'Registrar pagamentos',
+            self::PagamentosEstornar => 'Estornar pagamentos',
+            self::ServicosGerir => 'Gerir serviços e peças',
+            self::EstoqueGerir => 'Gerir o estoque',
+            self::MecanicosGerir => 'Gerir mecânicos, especialidades e habilidades',
+            self::RelatoriosVer => 'Ver relatórios e faturamento',
+            self::ReceberVer => 'Ver contas a receber',
+            self::LixeiraGerir => 'Restaurar itens da lixeira',
+        };
+    }
+
+    public function grupo(): string
+    {
+        return match ($this) {
+            self::ClientesVer, self::ClientesCriar, self::ClientesEditar, self::ClientesExcluir => 'Clientes',
+            self::VeiculosVer, self::VeiculosCriar, self::VeiculosEditar, self::VeiculosExcluir => 'Veículos',
+            self::MarcasGerir, self::ModelosGerir => 'Marcas e modelos',
+            self::OrdensCriar, self::OrdensEditar, self::PagamentosReceber, self::PagamentosEstornar => 'Ordens e pagamentos',
+            self::ServicosGerir, self::EstoqueGerir, self::MecanicosGerir => 'Catálogo e equipe',
+            self::RelatoriosVer, self::ReceberVer, self::LixeiraGerir => 'Administração',
+        };
+    }
+
+    /** Os perfis que já nascem com este privilégio. */
+    public function padrao(): array
+    {
+        $admin = [CodigoPerfil::Admin];
+        $equipe = [CodigoPerfil::Admin, CodigoPerfil::Atendente];
+
+        return match ($this) {
+            self::ClientesVer, self::ClientesCriar, self::ClientesEditar, self::ClientesExcluir,
+            self::VeiculosCriar, self::VeiculosEditar, self::VeiculosExcluir,
+            self::MarcasGerir, self::ModelosGerir,
+            self::OrdensCriar, self::OrdensEditar, self::PagamentosReceber => $equipe,
+            self::VeiculosVer => [...$equipe, CodigoPerfil::Cliente],
+            default => $admin,
+        };
+    }
+
+    /** @return array<string, list<self>> os privilégios por grupo, na ordem da tela */
+    public static function porGrupo(): array
+    {
+        $grupos = [];
+
+        foreach (self::cases() as $permissao) {
+            $grupos[$permissao->grupo()][] = $permissao;
+        }
+
+        return $grupos;
+    }
+
+    /** Os privilégios que um conjunto de perfis dá, sem contar os ajustes da pessoa. */
+    public static function padraoDosPerfis(iterable $codigos): array
+    {
+        $codigos = collect($codigos)->map(fn ($c) => $c instanceof CodigoPerfil ? $c->value : $c);
+
+        return array_values(array_filter(
+            self::cases(),
+            fn (self $p) => $codigos->intersect(array_column($p->padrao(), 'value'))->isNotEmpty()
+        ));
+    }
+}

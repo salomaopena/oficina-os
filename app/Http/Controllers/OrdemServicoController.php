@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Permissao;
 use App\Enums\StatusOs;
 use App\Http\Requests\FiltroOrdensRequest;
 use App\Http\Requests\OrdemServicoRequest;
@@ -45,7 +46,7 @@ class OrdemServicoController extends Controller
                 ->groupBy('status')
                 ->pluck('quantidade', 'status'),
             'soma' => $usuario->can('ver-faturamento') ? $base($filtros)->sum('total') : null,
-            'mecanicos' => $usuario->ehDaEquipe() ? $this->mecanicosDisponiveis() : collect(),
+            'mecanicos' => $usuario->ehDaEquipe() || $usuario->pode(Permissao::OrdensCriar) ? $this->mecanicosDisponiveis() : collect(),
         ]);
     }
 

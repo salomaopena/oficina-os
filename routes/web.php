@@ -22,6 +22,7 @@ use App\Http\Controllers\ModelosDaMarcaController;
 use App\Http\Controllers\OrdemPdfController;
 use App\Http\Controllers\OrdemServicoController;
 use App\Http\Controllers\PagamentoController;
+use App\Http\Controllers\PermissoesDoUsuarioController;
 use App\Http\Controllers\QuadroController;
 use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\ServicoController;
@@ -68,46 +69,70 @@ Route::middleware('auth')->group(function () {
     // Quem vê e quem altera veículos é decidido pela VeiculoPolicy.
     Route::resource('veiculos', VeiculoController::class);
 
-    // Cadastros da equipe: administrador e atendente
-    Route::middleware('perfil:ADMIN,ATENDENTE')->group(function () {
+    // As listas de apoio dos formulários (clientes, modelos de uma marca): quem cadastra ou edita precisa delas.
+    Route::middleware('permissao:clientes.ver,veiculos.criar,veiculos.editar,ordens.criar,ordens.editar')->group(function () {
         // Antes do resource, senão "buscar" seria lido como o código de um cliente.
         Route::get('/clientes/buscar', BuscarClientesController::class)->name('clientes.buscar');
-        Route::resource('clientes', ClienteController::class);
         Route::get('/clientes/{cliente}/veiculos', VeiculosDoClienteController::class)->name('clientes.veiculos');
-        // Marcas se cadastram e editam numa janela da própria lista: não há telas create/edit.
-        Route::resource('marcas', MarcaController::class)->only(['index', 'store', 'update', 'destroy']);
-        Route::resource('modelos', ModeloController::class)->only(['index', 'store', 'update', 'destroy']);
-        Route::get('/marcas/{marca}/modelos', ModelosDaMarcaController::class)->name('marcas.modelos');
     });
 
-    // Preços e catálogo: só o administrador
-    Route::middleware('perfil:ADMIN')->group(function () {
-        Route::controller(RelatorioController::class)->prefix('relatorios')->name('relatorios.')->group(function () {
+    Route::middleware('permissao:modelos.gerir,veiculos.criar,veiculos.editar')
+        ->get('/marcas/{marca}/modelos', ModelosDaMarcaController::class)->name('marcas.modelos');
+
+    // Cadastros: cada rota exige o privilégio da pessoa (o perfil só dá o padrão).
+    // A Policy ainda confere cada ação (ver, criar, editar, excluir).
+    Route::middleware('permissao:clientes.ver,clientes.criar,clientes.editar,clientes.excluir')
+        ->resource('clientes', ClienteController::class);
+    // Marcas se cadastram e editam numa janela da própria lista: não há telas create/edit.
+    Route::middleware('permissao:marcas.gerir')
+        ->resource('marcas', MarcaController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::middleware('permissao:modelos.gerir')
+        ->resource('modelos', ModeloController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    Route::middleware('permissao:relatorios.ver')
+        ->controller(RelatorioController::class)->prefix('relatorios')->name('relatorios.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/exportar', 'exportar')->name('exportar');
         });
 
-        Route::get('/receber', ContasAReceberController::class)->name('receber');
+    Route::get('/receber', ContasAReceberController::class)->middleware('permissao:receber.ver')->name('receber');
 
-        Route::controller(EstoqueController::class)->prefix('estoque')->name('estoque.')->group(function () {
+    Route::middleware('permissao:estoque.gerir')
+        ->controller(EstoqueController::class)->prefix('estoque')->name('estoque.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/{servico}', 'show')->name('show');
             Route::post('/{servico}/entrada', 'entrada')->name('entrada');
             Route::post('/{servico}/ajuste', 'ajuste')->name('ajuste');
         });
 
-        Route::resource('usuarios', UsuarioController::class)->except('show');
-        Route::resource('servicos', ServicoController::class)->except('show');
-        // Antes do resource, senão "buscar" seria lido como o código de um usuário.
+    Route::middleware('permissao:servicos.gerir')
+        ->resource('servicos', ServicoController::class)->except('show');
+
+    Route::middleware('permissao:mecanicos.gerir')->group(function () {
+        // Quem cadastra mecânicos procura a pessoa entre os usuários.
         Route::get('/usuarios/buscar', BuscarUsuariosController::class)->name('usuarios.buscar');
         Route::resource('mecanicos', MecanicoController::class)->except('show');
         Route::resource('especialidades', EspecialidadeController::class)->only(['index', 'store', 'destroy']);
         Route::resource('habilidades', HabilidadeController::class)->only(['index', 'store', 'destroy']);
+    });
 
-        Route::controller(LixeiraController::class)->prefix('lixeira')->name('lixeira.')->group(function () {
+    Route::middleware('permissao:lixeira.gerir')
+        ->controller(LixeiraController::class)->prefix('lixeira')->name('lixeira.')->group(function () {
             Route::get('/{tipo?}', 'index')->name('index');
             Route::patch('/{tipo}/{codigo}', 'restaurar')->name('restaurar');
         });
+
+    // Contas e privilégios: SÓ o administrador. Não é um privilégio que se empreste,
+    // senão quem o recebesse daria a si mesmo todos os outros.
+    Route::middleware('perfil:ADMIN')->group(function () {
+        Route::resource('usuarios', UsuarioController::class)->except('show');
+
+        Route::controller(PermissoesDoUsuarioController::class)
+            ->prefix('usuarios/{usuario}/permissoes')->name('usuarios.permissoes.')->group(function () {
+                Route::get('/', 'edit')->name('edit');
+                Route::put('/', 'update')->name('update');
+                Route::delete('/', 'destroy')->name('destroy');
+            });
     });
 
     // O nome não começa com "ordens." para o menu não marcar os dois itens.

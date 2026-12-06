@@ -45,6 +45,10 @@
                             </td>
                             <td>{{ $usuario->ultimo_acesso_em?->format('d/m/Y H:i') ?? '—' }}</td>
                             <td class="text-end text-nowrap">
+                                <a href="{{ route('usuarios.permissoes.edit', $usuario) }}" class="btn btn-sm btn-outline-secondary"
+                                   title="Privilégios" aria-label="Privilégios">
+                                    <i class="fa-solid fa-key"></i>
+                                </a>
                                 <a href="{{ route('usuarios.edit', $usuario) }}" class="btn btn-sm btn-outline-primary"
                                    title="Editar" aria-label="Editar">
                                     <i class="fa-solid fa-pen"></i>

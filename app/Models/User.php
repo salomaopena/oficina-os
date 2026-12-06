@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CodigoPerfil;
+use App\Enums\Permissao;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\TemCodigoNaUrl;
 use Database\Factories\UserFactory;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -118,6 +120,46 @@ class User extends Authenticatable
         return $this->codigosDePerfil()
             ->intersect(array_column($perfis, 'value'))
             ->isNotEmpty();
+    }
+
+    /** O que o administrador deu a mais, ou tirou, só desta pessoa. */
+    public function ajustesDePermissao(): HasMany
+    {
+        return $this->hasMany(AjustePermissao::class);
+    }
+
+    /** Os privilégios que os perfis em vigor dão, antes de qualquer ajuste. */
+    public function permissoesDoPerfil(): array
+    {
+        return Permissao::padraoDosPerfis($this->codigosDePerfil());
+    }
+
+    /**
+     * Os privilégios de verdade: o padrão do perfil, mais o que foi concedido, menos o que foi retirado.
+     * O administrador tem todos e não perde nenhum (ninguém se tranca do lado de fora).
+     *
+     * @return Collection<int, string>
+     */
+    public function permissoes(): Collection
+    {
+        return once(function () {
+            if ($this->temPerfil(CodigoPerfil::Admin)) {
+                return collect(Permissao::cases())->pluck('value');
+            }
+
+            $ajustes = $this->ajustesDePermissao()->pluck('concedida', 'permissao');
+
+            return collect($this->permissoesDoPerfil())->pluck('value')
+                ->merge($ajustes->filter()->keys())
+                ->diff($ajustes->reject()->keys())
+                ->values();
+        });
+    }
+
+    /** Tem ao menos um destes privilégios? */
+    public function pode(Permissao ...$permissoes): bool
+    {
+        return $this->permissoes()->intersect(array_column($permissoes, 'value'))->isNotEmpty();
     }
 
     /** Administradores e atendentes enxergam a oficina inteira. */

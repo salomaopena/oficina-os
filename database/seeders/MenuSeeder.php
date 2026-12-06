@@ -15,31 +15,34 @@ class MenuSeeder extends Seeder
         $admin = [CodigoPerfil::Admin];
         $equipe = [CodigoPerfil::Admin, CodigoPerfil::Atendente];
 
-        // grupo, nome, ícone, rota, padrão que marca como ativo, perfis
+        // grupo, nome, ícone, rota, padrão que marca como ativo, perfis, privilégio (opcional)
         $itens = [
             ['Oficina', 'Dashboard', 'fa-gauge-high', 'dashboard', 'dashboard', $todos],
             ['Oficina', 'Quadro', 'fa-table-columns', 'quadro', 'quadro', [...$equipe, CodigoPerfil::Mecanico]],
             ['Oficina', 'Ordens de serviço', 'fa-clipboard-list', 'ordens.index', 'ordens.*', $todos],
-            ['Cadastros', 'Clientes', 'fa-address-book', 'clientes.index', 'clientes.*', $equipe],
-            ['Cadastros', 'Veículos', 'fa-car', 'veiculos.index', 'veiculos.*', [...$equipe, CodigoPerfil::Cliente]],
-            ['Cadastros', 'Marcas', 'fa-tags', 'marcas.index', 'marcas.*', $equipe],
-            ['Cadastros', 'Modelos', 'fa-car-side', 'modelos.index', 'modelos.*', $equipe],
-            ['Cadastros', 'Serviços e peças', 'fa-boxes-stacked', 'servicos.index', 'servicos.*', $admin],
-            ['Cadastros', 'Estoque', 'fa-warehouse', 'estoque.index', 'estoque.*', $admin],
-            ['Cadastros', 'Mecânicos', 'fa-user-gear', 'mecanicos.index', 'mecanicos.*', $admin],
-            ['Administração', 'Contas a receber', 'fa-hand-holding-dollar', 'receber', 'receber', $admin],
-            ['Administração', 'Relatórios', 'fa-chart-column', 'relatorios.index', 'relatorios.*', $admin],
+            ['Cadastros', 'Clientes', 'fa-address-book', 'clientes.index', 'clientes.*', $equipe, 'clientes.ver'],
+            ['Cadastros', 'Veículos', 'fa-car', 'veiculos.index', 'veiculos.*', [...$equipe, CodigoPerfil::Cliente], 'veiculos.ver'],
+            ['Cadastros', 'Marcas', 'fa-tags', 'marcas.index', 'marcas.*', $equipe, 'marcas.gerir'],
+            ['Cadastros', 'Modelos', 'fa-car-side', 'modelos.index', 'modelos.*', $equipe, 'modelos.gerir'],
+            ['Cadastros', 'Serviços e peças', 'fa-boxes-stacked', 'servicos.index', 'servicos.*', $admin, 'servicos.gerir'],
+            ['Cadastros', 'Estoque', 'fa-warehouse', 'estoque.index', 'estoque.*', $admin, 'estoque.gerir'],
+            ['Cadastros', 'Mecânicos', 'fa-user-gear', 'mecanicos.index', 'mecanicos.*', $admin, 'mecanicos.gerir'],
+            ['Administração', 'Contas a receber', 'fa-hand-holding-dollar', 'receber', 'receber', $admin, 'receber.ver'],
+            ['Administração', 'Relatórios', 'fa-chart-column', 'relatorios.index', 'relatorios.*', $admin, 'relatorios.ver'],
             ['Administração', 'Usuários', 'fa-users-gear', 'usuarios.index', 'usuarios.*', $admin],
-            ['Administração', 'Lixeira', 'fa-trash-can', 'lixeira.index', 'lixeira.*', $admin],
+            ['Administração', 'Lixeira', 'fa-trash-can', 'lixeira.index', 'lixeira.*', $admin, 'lixeira.gerir'],
             ['Ajuda', 'Sobre', 'fa-circle-info', 'sobre', 'sobre', $todos],
         ];
 
-        foreach ($itens as $posicao => [$grupo, $nome, $icone, $rota, $padrao, $perfis]) {
+        foreach ($itens as $posicao => $item) {
+            [$grupo, $nome, $icone, $rota, $padrao, $perfis, $permissao] = array_pad($item, 7, null);
+
             $menu = Menu::updateOrCreate(['rota' => $rota], [
                 'grupo' => $grupo,
                 'nome' => $nome,
                 'icone' => $icone,
                 'padrao_ativo' => $padrao,
+                'permissao' => $permissao,
                 'ordem' => ($posicao + 1) * 10,
             ]);
 

@@ -21,12 +21,15 @@
                                   :valor="Number::currency($faturamento, in: 'BRL', locale: 'pt_BR', precision: 0)"
                                   icone="fa-sack-dollar" cor="success" />
             </div>
+        @endcan
+        {{-- O cartão e a tela de contas a receber seguem o MESMO privilégio: quem vê o total consegue abrir a lista. --}}
+        @if (auth()->user()->pode(\App\Enums\Permissao::ReceberVer))
             <div class="col-sm-6 col-xl">
                 <x-card-indicador titulo="A receber"
                                   :valor="Number::currency($aReceber, in: 'BRL', locale: 'pt_BR', precision: 0)"
                                   icone="fa-hand-holding-dollar" cor="warning" :href="route('receber')" />
             </div>
-        @endcan
+        @endif
     </div>
 
     @if (! is_null($porStatus))

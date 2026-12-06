@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Enums\CodigoPerfil;
+use App\Enums\Permissao;
 use App\Models\OrdemServico;
 use App\Models\User;
 
@@ -30,13 +31,15 @@ class OrdemServicoPolicy
 
     public function create(User $user): bool
     {
-        return $user->ehDaEquipe();
+        return $user->pode(Permissao::OrdensCriar);
     }
 
-    /** Editar: só a equipe, e só enquanto a ordem está aberta. */
+    /** Editar: quem tem o privilégio e enxerga a ordem, enquanto ela está aberta. */
     public function update(User $user, OrdemServico $ordem): bool
     {
-        return $user->ehDaEquipe() && $ordem->status->estaAberta();
+        return $user->pode(Permissao::OrdensEditar)
+            && $this->view($user, $ordem)
+            && $ordem->status->estaAberta();
     }
 
     /** Lançar e remover itens: a mesma regra de editar. */
@@ -61,19 +64,21 @@ class OrdemServicoPolicy
     /** O dinheiro da ordem: a equipe e o dono do carro. O mecânico não precisa. */
     public function verPagamentos(User $user, OrdemServico $ordem): bool
     {
-        return $user->ehDaEquipe() || $this->ehOClienteDa($user, $ordem);
+        return $user->ehDaEquipe()
+            || $this->ehOClienteDa($user, $ordem)
+            || ($this->view($user, $ordem) && $user->pode(Permissao::PagamentosReceber, Permissao::PagamentosEstornar));
     }
 
     /** Quem fica no balcão recebe. */
     public function receber(User $user, OrdemServico $ordem): bool
     {
-        return $user->ehDaEquipe();
+        return $user->pode(Permissao::PagamentosReceber) && $this->view($user, $ordem);
     }
 
-    /** Desfazer um recebimento é decisão do administrador. */
+    /** Desfazer um recebimento é decisão do administrador, salvo quem ele autorizar. */
     public function estornar(User $user, OrdemServico $ordem): bool
     {
-        return $user->temPerfil(CodigoPerfil::Admin);
+        return $user->pode(Permissao::PagamentosEstornar) && $this->view($user, $ordem);
     }
 
     public function anotar(User $user, OrdemServico $ordem): bool

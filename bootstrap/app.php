@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\CabecalhosDeSeguranca;
 use App\Http\Middleware\ExigirPerfil;
+use App\Http\Middleware\ExigirPermissao;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['perfil' => ExigirPerfil::class]);
+        $middleware->alias(['perfil' => ExigirPerfil::class, 'permissao' => ExigirPermissao::class]);
 
         $middleware->web(append: [CabecalhosDeSeguranca::class]);
     })

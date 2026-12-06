@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Enums\CodigoPerfil;
+use App\Enums\Permissao;
 use App\Models\Menu;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -39,11 +39,11 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrapFive();
 
         // Gate: uma permissão que não pertence a um model específico.
-        Gate::define('ver-faturamento', fn (User $user) => $user->temPerfil(CodigoPerfil::Admin));
+        Gate::define('ver-faturamento', fn (User $user) => $user->pode(Permissao::RelatoriosVer));
 
         // Sempre que o menu lateral for desenhado, ele recebe os itens do usuário.
         View::composer('partials.sidebar', function ($view) {
-            $view->with('menus', Menu::visivelPara(auth()->user())->get());
+            $view->with('menus', Menu::visivelPara(auth()->user())->get()->filter->liberadoPara(auth()->user()));
         });
     }
 }
