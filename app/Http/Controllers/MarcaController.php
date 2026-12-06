@@ -5,15 +5,20 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MarcaRequest;
 use App\Models\Marca;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class MarcaController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('marcas.index', [
-            'marcas' => Marca::withCount('modelos')->orderBy('nome')->get(),
-        ]);
+        $marcas = Marca::busca($request->query('busca'))
+            ->withCount('modelos')
+            ->orderBy('nome')
+            ->paginate(10)
+            ->withQueryString(); // a busca continua na página 2
+
+        return view('marcas.index', compact('marcas'));
     }
 
     public function store(MarcaRequest $request): RedirectResponse

@@ -6,6 +6,7 @@ use App\Enums\CodigoPerfil;
 use App\Models\Menu;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Em desenvolvimento, avisa quando uma tela faz consultas escondidas (N+1).
         Model::preventLazyLoading(! $this->app->isProduction());
+
+        // Os links de paginação saem com o visual do Bootstrap (o padrão é Tailwind).
+        Paginator::useBootstrapFive();
 
         // Gate: uma permissão que não pertence a um model específico.
         Gate::define('ver-faturamento', fn (User $user) => $user->temPerfil(CodigoPerfil::Admin));

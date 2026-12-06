@@ -44,6 +44,11 @@ class CatalogoSeeder extends Seeder
             }
         }
 
+        // Marcas ainda sem modelos: dão volume para testar busca e paginação.
+        foreach (['BYD', 'Citroën', 'Ford', 'Hyundai', 'Jeep', 'Kia', 'Mitsubishi', 'Nissan', 'Peugeot', 'Renault', 'Yamaha'] as $nome) {
+            Marca::create(['nome' => $nome]);
+        }
+
         $servicos = [
             ['Manutenção programada', 400, TipoServico::Servico, null],
             ['Reparo e troca de óleo', 500, TipoServico::Servico, null],

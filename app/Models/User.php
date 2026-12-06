@@ -7,6 +7,8 @@ use App\Enums\CodigoPerfil;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -35,6 +37,16 @@ class User extends Authenticatable
             'password' => 'hashed',
             'ativo' => 'boolean',
         ];
+    }
+
+    /** Procura no nome ou no e-mail. */
+    #[Scope]
+    protected function busca(Builder $query, ?string $termo): void
+    {
+        // Os parênteses (a função) impedem que o orWhere "escape" dos outros filtros.
+        $query->when($termo, fn (Builder $q) => $q->where(
+            fn (Builder $q) => $q->where('name', 'like', "%{$termo}%")->orWhere('email', 'like', "%{$termo}%")
+        ));
     }
 
     public function perfis(): BelongsToMany

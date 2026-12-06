@@ -1,10 +1,12 @@
 <x-layout titulo="Marcas">
-    <div class="mb-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-marca"
                 data-acao="{{ route('marcas.store') }}" data-titulo="Nova marca"
                 data-valores="{{ json_encode(['nome' => '']) }}">
             <i class="fa-solid fa-plus me-1"></i> Nova marca
         </button>
+
+        <x-busca :rota="route('marcas.index')" placeholder="Nome da marca" />
     </div>
 
     <div class="card">
@@ -35,13 +37,15 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="3" class="text-center text-body-secondary">Nenhuma marca cadastrada.</td>
+                            <td colspan="3" class="text-center text-body-secondary">Nenhuma marca encontrada.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </div>
+
+    <div class="mt-3">{{ $marcas->links() }}</div>
 
     {{-- Uma janela só, para criar e para editar. --}}
     <x-modal id="modal-marca" titulo="Nova marca" :acao="route('marcas.store')">
