@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\BuscarClientesController;
 use App\Http\Controllers\BuscarUsuariosController;
 use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\ContasAReceberController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EspecialidadeController;
 use App\Http\Controllers\EstoqueController;
@@ -84,6 +85,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/exportar', 'exportar')->name('exportar');
         });
+
+        Route::get('/receber', ContasAReceberController::class)->name('receber');
 
         Route::controller(EstoqueController::class)->prefix('estoque')->name('estoque.')->group(function () {
             Route::get('/', 'index')->name('index');

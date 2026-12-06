@@ -2,11 +2,13 @@
 
 namespace App\Relatorios;
 
+use App\Enums\FormaPagamento;
 use App\Enums\StatusOs;
 use App\Enums\TipoServico;
 use App\Models\ItemOs;
 use App\Models\Mecanico;
 use App\Models\OrdemServico;
+use App\Models\Pagamento;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -63,6 +65,33 @@ class RelatorioDoPeriodo
             'quantidade' => (int) $linha->quantidade,
             'total' => (float) $linha->total,
         ]);
+    }
+
+    /**
+     * O que ENTROU no caixa no período, pela data do pagamento (não da ordem).
+     * Faturamento é o que se vendeu; recebido é o que se cobrou. Estornos não contam.
+     *
+     * @return array{total: float, porForma: Collection<int, array{forma: string, total: float}>}
+     */
+    public function recebido(): array
+    {
+        // O escopo de soft delete já deixa de fora os pagamentos estornados.
+        $linhas = Pagamento::query()
+            ->whereDate('pago_em', '>=', $this->inicio)
+            ->whereDate('pago_em', '<=', $this->fim)
+            ->toBase()
+            ->selectRaw('forma, sum(valor) as total')
+            ->groupBy('forma')
+            ->orderByDesc('total')
+            ->get();
+
+        return [
+            'total' => round((float) $linhas->sum('total'), 2),
+            'porForma' => $linhas->map(fn (object $linha) => [
+                'forma' => FormaPagamento::from($linha->forma)->rotulo(),
+                'total' => round((float) $linha->total, 2),
+            ]),
+        ];
     }
 
     /**

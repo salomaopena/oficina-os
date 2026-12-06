@@ -3,23 +3,28 @@
 <x-layout titulo="Dashboard"
           :subtitulo="'Olá, ' . auth()->user()->name . '. Hoje é ' . today()->translatedFormat('l, j \d\e F') . '.'">
     <div class="row g-3">
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-sm-6 col-xl">
             <x-card-indicador titulo="Ordens de serviço" :valor="$totalOrdens" icone="fa-clipboard-list"
                               :href="route('ordens.index')" />
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-sm-6 col-xl">
             <x-card-indicador titulo="Pendentes" :valor="$pendentes" icone="fa-clock" cor="warning"
                               :href="route('ordens.index', ['status' => 'pendente'])" />
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-sm-6 col-xl">
             <x-card-indicador titulo="Em andamento" :valor="$emAndamento" icone="fa-wrench"
                               :href="route('ordens.index', ['status' => 'em_andamento'])" />
         </div>
         @can('ver-faturamento')
-            <div class="col-sm-6 col-xl-3">
+            <div class="col-sm-6 col-xl">
                 <x-card-indicador titulo="Faturamento"
                                   :valor="Number::currency($faturamento, in: 'BRL', locale: 'pt_BR', precision: 0)"
                                   icone="fa-sack-dollar" cor="success" />
+            </div>
+            <div class="col-sm-6 col-xl">
+                <x-card-indicador titulo="A receber"
+                                  :valor="Number::currency($aReceber, in: 'BRL', locale: 'pt_BR', precision: 0)"
+                                  icone="fa-hand-holding-dollar" cor="warning" :href="route('receber')" />
             </div>
         @endcan
     </div>

@@ -18,6 +18,7 @@ class RelatorioController extends Controller
         return view('relatorios.index', [
             'relatorio' => $relatorio,
             'resumo' => $relatorio->resumo(),
+            'recebido' => $relatorio->recebido(),
             'porMecanico' => $relatorio->porMecanico(),
             'produtividade' => $relatorio->produtividade(),
             'itens' => $relatorio->itensQueMaisRenderam(),

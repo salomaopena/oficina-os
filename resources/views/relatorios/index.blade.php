@@ -66,6 +66,27 @@
         </div>
     </div>
 
+    <div class="card mb-3">
+        <div class="card-header">Recebido no período <span class="text-body-secondary fw-normal">(pela data do pagamento)</span></div>
+        <div class="card-body d-flex flex-wrap align-items-center gap-4">
+            <div>
+                <div class="text-body-secondary small fw-medium">Entrou no caixa</div>
+                <div class="fs-4 fw-semibold"><x-moeda :valor="$recebido['total']" /></div>
+            </div>
+            @forelse ($recebido['porForma'] as $linha)
+                <div>
+                    <div class="text-body-secondary small">{{ $linha['forma'] }}</div>
+                    <div><x-moeda :valor="$linha['total']" /></div>
+                </div>
+            @empty
+                <span class="text-body-secondary">Nenhum pagamento no período.</span>
+            @endforelse
+        </div>
+        <div class="card-footer small text-body-secondary">
+            Faturamento é o que foi concluído; recebido é o que foi pago. Podem diferir: o cliente paga depois, ou em parcelas.
+        </div>
+    </div>
+
     <div class="row g-3">
         <div class="col-xl-6">
             <div class="card h-100">
