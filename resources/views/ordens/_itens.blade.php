@@ -42,7 +42,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center text-body-secondary">Nenhum item lançado.</td>
+                        <td colspan="5"><x-vazio icone="fa-screwdriver-wrench">Nenhum item lançado.</x-vazio></td>
                     </tr>
                 @endforelse
             </tbody>

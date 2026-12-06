@@ -19,13 +19,14 @@ enum StatusOs: string
         };
     }
 
+    /** O nome da cor no Bootstrap. A tela decide como usá-la. */
     public function cor(): string
     {
         return match ($this) {
-            self::Pendente => 'text-bg-warning',
-            self::EmAndamento => 'text-bg-primary',
-            self::Concluida => 'text-bg-success',
-            self::Cancelada => 'text-bg-danger',
+            self::Pendente => 'warning',
+            self::EmAndamento => 'primary',
+            self::Concluida => 'success',
+            self::Cancelada => 'danger',
         };
     }
 

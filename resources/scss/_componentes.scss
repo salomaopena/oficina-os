@@ -40,7 +40,14 @@
 
 // Telas de quem ainda não entrou (login, recuperar senha)
 .cartao-visitante {
-    max-width: 420px;
+    max-width: 400px;
+}
+
+.painel-marca {
+    background:
+        radial-gradient(circle at 85% 15%, rgba($warning, .25), transparent 45%),
+        linear-gradient(160deg, $primary, shade-color($primary, 65%));
+    color: $white;
 }
 
 // Fotos de veículos
@@ -69,23 +76,128 @@
     }
 }
 
-// Foto da pessoa
+// Foto da pessoa, ou as iniciais dela
 .avatar {
     width: 28px;
     height: 28px;
+    flex-shrink: 0;
 }
 
-img.avatar-grande {
+.avatar-iniciais {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    // --matiz vem do componente: cada pessoa tem a sua
+    background: hsl(var(--matiz) 50% 40%);
+    color: $white;
+    font-size: .7rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.avatar-grande {
     width: 96px;
     height: 96px;
+    font-size: 2rem;
 }
 
-i.avatar-grande {
-    font-size: 96px;
+// Placa do veículo
+.placa {
+    display: inline-block;
+    padding: .1rem .45rem;
+    border: 1px solid var(--bs-border-color);
+    border-top: 3px solid #2457a6;
+    border-radius: .3rem;
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    font-family: $font-family-monospace;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    white-space: nowrap;
+}
+
+// Lista vazia
+.vazio {
+    padding: 2rem 1rem;
+    color: var(--bs-secondary-color);
+    text-align: center;
+
+    i {
+        margin-bottom: .75rem;
+        font-size: 2rem;
+        opacity: .5;
+    }
+}
+
+// Cartões de número do dashboard
+.indicador-valor {
+    margin-top: .35rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.indicador-icone {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: $border-radius;
+    font-size: 1.25rem;
+}
+
+.indicador-clicavel {
+    transition: transform .15s ease, box-shadow .15s ease;
+
+    &:hover,
+    &:focus-within {
+        transform: translateY(-2px);
+        box-shadow: 0 .5rem 1.25rem rgba($black, .1);
+    }
+}
+
+// Ficha: rótulo pequeno em cima, valor embaixo
+.ficha {
+    dt {
+        color: var(--bs-secondary-color);
+        font-size: .72rem;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+    }
+
+    dd {
+        margin-bottom: 1rem;
+    }
 }
 
 // Linha do tempo do status da ordem
 .fluxo-status {
+    li {
+        position: relative;
+        flex: 1 1 0;
+        text-align: center;
+    }
+
+    // O traço que liga uma etapa à anterior
+    li + li::before {
+        content: '';
+        position: absolute;
+        top: 19px;
+        right: calc(50% + 28px);
+        width: calc(100% - 56px);
+        height: 3px;
+        border-radius: 2px;
+        background: var(--bs-secondary-bg);
+    }
+
+    li.feita::before {
+        background: $warning;
+    }
+
     .marcador {
         display: inline-flex;
         align-items: center;

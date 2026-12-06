@@ -1,6 +1,7 @@
 @use('Illuminate\Support\Number')
 
-<x-layout titulo="Dashboard">
+<x-layout titulo="Dashboard"
+          :subtitulo="'Olá, ' . auth()->user()->name . '. Hoje é ' . today()->translatedFormat('l, j \d\e F') . '.'">
     <div class="row g-3">
         <div class="col-sm-6 col-xl-3">
             <x-card-indicador titulo="Ordens de serviço" :valor="$totalOrdens" icone="fa-clipboard-list"

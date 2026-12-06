@@ -1,9 +1,11 @@
 <x-layout titulo="Clientes">
-    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <x-slot:acoes>
         <a href="{{ route('clientes.create') }}" class="btn btn-primary">
             <i class="fa-solid fa-user-plus me-1"></i> Novo cliente
         </a>
+    </x-slot:acoes>
 
+    <div class="d-flex justify-content-end mb-3">
         <x-busca :rota="route('clientes.index')" placeholder="Nome, e-mail ou documento" />
     </div>
 
@@ -23,8 +25,13 @@
                     @forelse ($clientes as $cliente)
                         <tr>
                             <td>
-                                <a href="{{ route('clientes.show', $cliente) }}">{{ $cliente->user->name }}</a>
-                                <div class="small text-body-secondary">{{ $cliente->user->email }}</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <x-avatar :usuario="$cliente->user" />
+                                    <div>
+                                        <a href="{{ route('clientes.show', $cliente) }}" class="fw-medium">{{ $cliente->user->name }}</a>
+                                        <div class="small text-body-secondary">{{ $cliente->user->email }}</div>
+                                    </div>
+                                </div>
                             </td>
                             <td>{{ $cliente->user->telefone ?? '—' }}</td>
                             <td>{{ $cliente->documento ?? '—' }}</td>
@@ -44,7 +51,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-body-secondary">Nenhum cliente encontrado.</td>
+                            <td colspan="5"><x-vazio icone="fa-address-book">Nenhum cliente encontrado.</x-vazio></td>
                         </tr>
                     @endforelse
                 </tbody>

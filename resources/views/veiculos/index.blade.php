@@ -1,13 +1,13 @@
 <x-layout titulo="Veículos">
-    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
-        <div>
-            @can('create', App\Models\Veiculo::class)
-                <a href="{{ route('veiculos.create') }}" class="btn btn-primary">
-                    <i class="fa-solid fa-plus me-1"></i> Novo veículo
-                </a>
-            @endcan
-        </div>
+    @can('create', App\Models\Veiculo::class)
+        <x-slot:acoes>
+            <a href="{{ route('veiculos.create') }}" class="btn btn-primary">
+                <i class="fa-solid fa-plus me-1"></i> Novo veículo
+            </a>
+        </x-slot:acoes>
+    @endcan
 
+    <div class="d-flex justify-content-end mb-3">
         <x-busca :rota="route('veiculos.index')" placeholder="Placa ou modelo" />
     </div>
 
@@ -28,7 +28,7 @@
                         <tr>
                             <td><x-foto-veiculo :veiculo="$veiculo" class="miniatura" /></td>
                             <td>
-                                <a href="{{ route('veiculos.show', $veiculo) }}">{{ $veiculo->placa }}</a>
+                                <a href="{{ route('veiculos.show', $veiculo) }}"><x-placa :placa="$veiculo->placa" /></a>
                                 @unless ($veiculo->ativo)
                                     <span class="badge text-bg-secondary">inativo</span>
                                 @endunless
@@ -50,7 +50,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-body-secondary">Nenhum veículo encontrado.</td>
+                            <td colspan="5"><x-vazio icone="fa-car">Nenhum veículo encontrado.</x-vazio></td>
                         </tr>
                     @endforelse
                 </tbody>

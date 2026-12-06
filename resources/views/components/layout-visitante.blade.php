@@ -2,21 +2,40 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <x-cabeca :titulo="$titulo" />
-<body class="bg-primary">
-    <main class="container d-flex justify-content-center align-items-center min-vh-100 py-4">
-        <div class="card border-0 shadow-lg w-100 cartao-visitante">
-            <div class="card-body p-4 p-md-5">
-                <div class="text-center mb-4">
-                    <i class="fa-solid fa-screwdriver-wrench fa-3x text-warning mb-2"></i>
-                    <h1 class="h4 mb-1">{{ config('app.name') }}</h1>
-                    <p class="text-body-secondary mb-0">{{ $titulo }}</p>
+<body>
+    <div class="row g-0 min-vh-100">
+        {{-- O lado da marca só aparece em telas grandes. --}}
+        <aside class="col-lg-6 d-none d-lg-flex flex-column justify-content-between p-5 painel-marca" data-bs-theme="dark">
+            <div class="d-flex align-items-center gap-3 fs-5 fw-bold">
+                <span class="logo"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+                {{ config('app.name') }}
+            </div>
+
+            <div>
+                <h2 class="display-6 fw-bold mb-4">A sua oficina,<br>do relato à entrega.</h2>
+                <ul class="list-unstyled fs-5 text-white opacity-75">
+                    <li class="mb-3"><i class="fa-solid fa-clipboard-list fa-fw text-warning me-3"></i>Ordens de serviço sem papel</li>
+                    <li class="mb-3"><i class="fa-solid fa-boxes-stacked fa-fw text-warning me-3"></i>Estoque sempre certo</li>
+                    <li><i class="fa-solid fa-car fa-fw text-warning me-3"></i>O cliente acompanha o carro</li>
+                </ul>
+            </div>
+
+            <small class="text-white-50">{{ config('app.name') }} &copy; {{ date('Y') }}</small>
+        </aside>
+
+        <main class="col-lg-6 d-flex justify-content-center align-items-center p-4">
+            <div class="w-100 cartao-visitante">
+                <div class="mb-4">
+                    <span class="logo mb-3 d-lg-none"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+                    <h1 class="h3 mb-1">{{ $titulo }}</h1>
+                    <p class="text-body-secondary mb-0">{{ config('app.name') }}</p>
                 </div>
 
                 <x-alertas />
 
                 {{ $slot }}
             </div>
-        </div>
-    </main>
+        </main>
+    </div>
 </body>
 </html>

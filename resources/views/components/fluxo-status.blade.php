@@ -14,10 +14,10 @@
 @else
     <ol class="fluxo-status list-unstyled d-flex mb-0">
         @foreach ($caminho as $indice => $etapa)
-            <li @class(['flex-fill text-center', 'feita' => $indice <= $posicao, 'text-body-secondary' => $indice > $posicao])
+            <li @class(['feita' => $indice <= $posicao, 'text-body-secondary' => $indice > $posicao])
                 @if ($indice === $posicao) aria-current="step" @endif>
                 <span class="marcador"><i class="fa-solid {{ $etapa->icone() }}"></i></span>
-                <div class="small">{{ $etapa->rotulo() }}</div>
+                <div class="small fw-medium mt-1">{{ $etapa->rotulo() }}</div>
             </li>
         @endforeach
     </ol>

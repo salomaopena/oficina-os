@@ -30,7 +30,7 @@
                 @endif
             </li>
         @empty
-            <li class="list-group-item text-body-secondary">Nenhum serviço esperando por você.</li>
+            <li class="list-group-item"><x-vazio icone="fa-mug-hot">Nenhum serviço esperando por você.</x-vazio></li>
         @endforelse
     </ul>
 </div>

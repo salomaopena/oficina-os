@@ -38,7 +38,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="3" class="text-center text-body-secondary">Nada na lixeira.</td>
+                            <td colspan="3"><x-vazio icone="fa-trash-can">Nada na lixeira.</x-vazio></td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -1,11 +1,11 @@
 {{-- Uma só tela para especialidades e habilidades: muda o título, a rota e a lista. --}}
 <x-layout :titulo="$titulo">
-    <div class="d-flex flex-wrap gap-2 mb-3">
+    <x-slot:acoes>
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-competencia">
             <i class="fa-solid fa-plus me-1"></i> Adicionar
         </button>
         <a href="{{ route('mecanicos.index') }}" class="btn btn-outline-secondary">Voltar aos mecânicos</a>
-    </div>
+    </x-slot:acoes>
 
     <div class="card">
         <ul class="list-group list-group-flush">

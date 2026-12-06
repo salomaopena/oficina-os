@@ -1,11 +1,13 @@
 <x-layout titulo="Modelos">
-    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <x-slot:acoes>
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-modelo"
                 data-acao="{{ route('modelos.store') }}" data-titulo="Novo modelo"
                 data-valores="{{ json_encode(['marca_id' => '', 'nome' => '']) }}">
             <i class="fa-solid fa-plus me-1"></i> Novo modelo
         </button>
+    </x-slot:acoes>
 
+    <div class="d-flex justify-content-end mb-3">
         <x-busca :rota="route('modelos.index')" placeholder="Nome do modelo">
             <select id="filtro_marca_id" name="marca_id" class="form-select w-auto" aria-label="Marca">
                 <option value="">Todas as marcas</option>
@@ -54,7 +56,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="text-center text-body-secondary">Nenhum modelo encontrado.</td>
+                            <td colspan="4"><x-vazio icone="fa-car-side">Nenhum modelo encontrado.</x-vazio></td>
                         </tr>
                     @endforelse
                 </tbody>

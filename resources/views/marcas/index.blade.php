@@ -1,11 +1,13 @@
 <x-layout titulo="Marcas">
-    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <x-slot:acoes>
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-marca"
                 data-acao="{{ route('marcas.store') }}" data-titulo="Nova marca"
                 data-valores="{{ json_encode(['nome' => '']) }}">
             <i class="fa-solid fa-plus me-1"></i> Nova marca
         </button>
+    </x-slot:acoes>
 
+    <div class="d-flex justify-content-end mb-3">
         <x-busca :rota="route('marcas.index')" placeholder="Nome da marca" />
     </div>
 
@@ -37,7 +39,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="3" class="text-center text-body-secondary">Nenhuma marca encontrada.</td>
+                            <td colspan="3"><x-vazio icone="fa-tags">Nenhuma marca encontrada.</x-vazio></td>
                         </tr>
                     @endforelse
                 </tbody>

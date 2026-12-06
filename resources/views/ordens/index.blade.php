@@ -2,11 +2,11 @@
 
 <x-layout titulo="Ordens de serviço">
     @can('create', App\Models\OrdemServico::class)
-        <div class="mb-3">
+        <x-slot:acoes>
             <a href="{{ route('ordens.create') }}" class="btn btn-primary">
                 <i class="fa-solid fa-plus me-1"></i> Abrir ordem
             </a>
-        </div>
+        </x-slot:acoes>
     @endcan
 
     <x-alertas-de-validacao />
@@ -89,11 +89,15 @@
                 <tbody>
                     @forelse ($ordens as $ordem)
                         <tr>
-                            <td><a href="{{ route('ordens.show', $ordem) }}">{{ $ordem->id }}</a></td>
+                            <td><a href="{{ route('ordens.show', $ordem) }}" class="fw-semibold">#{{ $ordem->id }}</a></td>
                             <td>{{ $ordem->data_entrada->format('d/m/Y') }}</td>
                             <td>{{ $ordem->cliente->user->name }}</td>
-                            <td>{{ $ordem->veiculo->identificacao }}</td>
                             <td>
+                                <x-placa :placa="$ordem->veiculo->placa" />
+                                <div class="small text-body-secondary mt-1">{{ $ordem->veiculo->descricao }}</div>
+                            </td>
+                            <td>
+                                <x-avatar :usuario="$ordem->mecanico->user" class="me-1" />
                                 {{ $ordem->mecanico->user->name }}
                                 @if ($ordem->apoio->isNotEmpty())
                                     {{-- A lista completa fica no title: passe o mouse. --}}
@@ -102,12 +106,12 @@
                                     </span>
                                 @endif
                             </td>
-                            <td><x-status-os :status="$ordem->status" /></td>
-                            <td class="text-end"><x-moeda :valor="$ordem->total" /></td>
+                            <td class="text-nowrap"><x-status-os :status="$ordem->status" /></td>
+                            <td class="text-end text-nowrap fw-medium"><x-moeda :valor="$ordem->total" /></td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-body-secondary">Nenhuma ordem de serviço encontrada.</td>
+                            <td colspan="7"><x-vazio icone="fa-clipboard-list">Nenhuma ordem de serviço encontrada.</x-vazio></td>
                         </tr>
                     @endforelse
                 </tbody>

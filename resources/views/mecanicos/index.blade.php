@@ -1,11 +1,11 @@
 <x-layout titulo="Mecânicos">
-    <div class="d-flex flex-wrap gap-2 mb-3">
+    <x-slot:acoes>
         <a href="{{ route('mecanicos.create') }}" class="btn btn-primary">
             <i class="fa-solid fa-plus me-1"></i> Novo mecânico
         </a>
         <a href="{{ route('especialidades.index') }}" class="btn btn-outline-primary">Especialidades</a>
         <a href="{{ route('habilidades.index') }}" class="btn btn-outline-primary">Habilidades</a>
-    </div>
+    </x-slot:acoes>
 
     <div class="card">
         <div class="table-responsive">
@@ -43,7 +43,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-body-secondary">Nenhum mecânico cadastrado.</td>
+                            <td colspan="5"><x-vazio icone="fa-user-gear">Nenhum mecânico cadastrado.</x-vazio></td>
                         </tr>
                     @endforelse
                 </tbody>

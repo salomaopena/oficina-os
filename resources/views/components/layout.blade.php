@@ -1,4 +1,4 @@
-@props(['titulo'])
+@props(['titulo', 'subtitulo' => null])
 <!DOCTYPE html>
 <html lang="pt-BR">
 <x-cabeca :titulo="$titulo" />
@@ -10,7 +10,18 @@
             @include('partials.topbar')
 
             <main class="container-fluid flex-grow-1 p-3 p-md-4">
-                <h1 class="h3 mb-4">{{ $titulo }}</h1>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h1 class="h3 mb-0">{{ $titulo }}</h1>
+                        @if ($subtitulo)
+                            <p class="text-body-secondary mb-0 mt-1">{{ $subtitulo }}</p>
+                        @endif
+                    </div>
+
+                    @isset($acoes)
+                        <div class="d-flex flex-wrap gap-2">{{ $acoes }}</div>
+                    @endisset
+                </div>
 
                 <x-alertas />
 

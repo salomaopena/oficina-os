@@ -1,9 +1,11 @@
 <x-layout titulo="Usuários">
-    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <x-slot:acoes>
         <a href="{{ route('usuarios.create') }}" class="btn btn-primary">
             <i class="fa-solid fa-user-plus me-1"></i> Novo usuário
         </a>
+    </x-slot:acoes>
 
+    <div class="d-flex justify-content-end mb-3">
         <x-busca :rota="route('usuarios.index')" placeholder="Nome ou e-mail">
             <select name="perfil" class="form-select w-auto" aria-label="Perfil">
                 <option value="">Todos os perfis</option>
@@ -30,7 +32,7 @@
                     @forelse ($usuarios as $usuario)
                         <tr>
                             <td>
-                                <x-avatar :usuario="$usuario" class="me-1" /> {{ $usuario->name }}
+                                <x-avatar :usuario="$usuario" class="me-2" />{{ $usuario->name }}
                                 @unless ($usuario->ativo)
                                     <span class="badge text-bg-danger">inativo</span>
                                 @endunless
@@ -38,7 +40,7 @@
                             <td>{{ $usuario->email }}</td>
                             <td>
                                 @foreach ($usuario->perfis as $perfil)
-                                    <span class="badge text-bg-secondary">{{ $perfil->nome }}</span>
+                                    <span class="badge bg-body-secondary text-body border">{{ $perfil->nome }}</span>
                                 @endforeach
                             </td>
                             <td>{{ $usuario->ultimo_acesso_em?->format('d/m/Y H:i') ?? '—' }}</td>

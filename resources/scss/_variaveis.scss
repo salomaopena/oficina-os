@@ -22,6 +22,14 @@ $border-color-dark: #2b3547;
 $link-color-dark: #8fb4ec;
 $link-hover-color-dark: #b8d0f4;
 
+// O azul-marinho clareado vira cinza: as versões suaves usam um azul mais vivo
+$primary-text-emphasis: #1d4e91;
+$primary-bg-subtle: #e3edfc;
+$primary-border-subtle: #bcd2f4;
+$primary-text-emphasis-dark: #a9c7f2;
+$primary-bg-subtle-dark: #1b2c4a;
+$primary-border-subtle-dark: #30507f;
+
 // Tipografia
 $font-family-sans-serif: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 $headings-font-weight: 650;

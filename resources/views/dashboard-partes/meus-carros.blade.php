@@ -15,7 +15,7 @@
                 <x-fluxo-status :status="$ordem->status" />
             </li>
         @empty
-            <li class="list-group-item text-body-secondary">Você ainda não tem ordens de serviço.</li>
+            <li class="list-group-item"><x-vazio icone="fa-car">Você ainda não tem ordens de serviço.</x-vazio></li>
         @endforelse
     </ul>
 </div>

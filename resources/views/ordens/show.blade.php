@@ -1,60 +1,6 @@
-<x-layout :titulo="'OS ' . $ordem->id">
-    <div class="card mb-3">
-        <div class="card-body">
-            <x-fluxo-status :status="$ordem->status" />
-        </div>
-    </div>
-
-    <div class="card mb-3">
-        <div class="card-body">
-            <dl class="row mb-0">
-                <dt class="col-sm-3">Cliente</dt>
-                <dd class="col-sm-9">{{ $ordem->cliente->user->name }}</dd>
-
-                <dt class="col-sm-3">Veículo</dt>
-                <dd class="col-sm-9">
-                    {{-- Só vira link para quem pode abrir a página do veículo. --}}
-                    @if (! $ordem->veiculo->trashed() && auth()->user()->can('view', $ordem->veiculo))
-                        <a href="{{ route('veiculos.show', $ordem->veiculo) }}">{{ $ordem->veiculo->identificacao }}</a>
-                    @else
-                        {{ $ordem->veiculo->identificacao }}
-                    @endif
-                </dd>
-
-                <dt class="col-sm-3">Mecânico responsável</dt>
-                <dd class="col-sm-9">{{ $ordem->mecanico->user->name }} <span class="text-body-secondary">({{ $ordem->mecanico->especialidade->nome }})</span></dd>
-
-                @if ($ordem->apoio->isNotEmpty())
-                    <dt class="col-sm-3">Apoio</dt>
-                    <dd class="col-sm-9">
-                        @foreach ($ordem->apoio as $apoio)
-                            <div>{{ $apoio->user->name }} <span class="text-body-secondary">({{ $apoio->especialidade->nome }})</span></div>
-                        @endforeach
-                    </dd>
-                @endif
-
-                <dt class="col-sm-3">Entrada</dt>
-                <dd class="col-sm-9">{{ $ordem->data_entrada->format('d/m/Y') }}</dd>
-
-                <dt class="col-sm-3">Saída</dt>
-                <dd class="col-sm-9">{{ $ordem->data_saida?->format('d/m/Y') ?? '—' }}</dd>
-
-                <dt class="col-sm-3">Status</dt>
-                <dd class="col-sm-9"><x-status-os :status="$ordem->status" /></dd>
-
-                <dt class="col-sm-3">Relato</dt>
-                <dd class="col-sm-9 mb-0 texto-livre">{{ $ordem->observacoes ?? '—' }}</dd>
-            </dl>
-        </div>
-    </div>
-
-    @include('ordens._itens')
-
-    @include('ordens._status')
-
-    @include('ordens._historico')
-
-    <div class="d-flex gap-2">
+<x-layout :titulo="'OS ' . $ordem->id"
+          :subtitulo="$ordem->cliente->user->name . ' · aberta em ' . $ordem->data_entrada->format('d/m/Y')">
+    <x-slot:acoes>
         <a href="{{ route('ordens.index') }}" class="btn btn-outline-secondary">
             <i class="fa-solid fa-arrow-left me-1"></i> Voltar à lista
         </a>
@@ -64,6 +10,76 @@
                 <i class="fa-solid fa-pen me-1"></i> Editar
             </button>
         @endcan
+    </x-slot:acoes>
+
+    <div class="card mb-3">
+        <div class="card-body py-4">
+            <x-fluxo-status :status="$ordem->status" />
+        </div>
+    </div>
+
+    <div class="row g-3">
+        {{-- No celular a ficha vem primeiro; em telas grandes vai para a direita. --}}
+        <div class="col-xl-4 order-xl-2">
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    Ficha da ordem
+                    <x-status-os :status="$ordem->status" />
+                </div>
+                <div class="card-body">
+                    <dl class="ficha mb-0">
+                        <dt>Veículo</dt>
+                        <dd>
+                            <x-placa :placa="$ordem->veiculo->placa" class="me-1" />
+                            {{-- Só vira link para quem pode abrir a página do veículo. --}}
+                            @if (! $ordem->veiculo->trashed() && auth()->user()->can('view', $ordem->veiculo))
+                                <a href="{{ route('veiculos.show', $ordem->veiculo) }}">{{ $ordem->veiculo->descricao }}</a>
+                            @else
+                                {{ $ordem->veiculo->descricao }}
+                            @endif
+                        </dd>
+
+                        <dt>Cliente</dt>
+                        <dd><x-avatar :usuario="$ordem->cliente->user" class="me-1" /> {{ $ordem->cliente->user->name }}</dd>
+
+                        <dt>Mecânico responsável</dt>
+                        <dd>
+                            <x-avatar :usuario="$ordem->mecanico->user" class="me-1" />
+                            {{ $ordem->mecanico->user->name }}
+                            <span class="text-body-secondary">({{ $ordem->mecanico->especialidade->nome }})</span>
+                        </dd>
+
+                        @if ($ordem->apoio->isNotEmpty())
+                            <dt>Apoio</dt>
+                            @foreach ($ordem->apoio as $apoio)
+                                <dd class="mb-1">
+                                    <x-avatar :usuario="$apoio->user" class="me-1" />
+                                    {{ $apoio->user->name }}
+                                    <span class="text-body-secondary">({{ $apoio->especialidade->nome }})</span>
+                                </dd>
+                            @endforeach
+                        @endif
+
+                        <dt>Entrada</dt>
+                        <dd>{{ $ordem->data_entrada->format('d/m/Y') }}</dd>
+
+                        <dt>Saída</dt>
+                        <dd>{{ $ordem->data_saida?->format('d/m/Y') ?? '—' }}</dd>
+
+                        <dt>Relato</dt>
+                        <dd class="texto-livre mb-0">{{ $ordem->observacoes ?? '—' }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            @include('ordens._status')
+        </div>
+
+        <div class="col-xl-8 order-xl-1">
+            @include('ordens._itens')
+
+            @include('ordens._historico')
+        </div>
     </div>
 
     @can('update', $ordem)

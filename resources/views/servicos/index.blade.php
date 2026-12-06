@@ -1,11 +1,13 @@
 @use('App\Enums\TipoServico')
 
 <x-layout titulo="Serviços e peças">
-    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <x-slot:acoes>
         <a href="{{ route('servicos.create') }}" class="btn btn-primary">
             <i class="fa-solid fa-plus me-1"></i> Novo item
         </a>
+    </x-slot:acoes>
 
+    <div class="d-flex justify-content-end mb-3">
         <x-busca :rota="route('servicos.index')" placeholder="Nome">
             <select name="tipo" class="form-select w-auto" aria-label="Tipo">
                 <option value="">Todos os tipos</option>
@@ -51,7 +53,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-body-secondary">Nenhum item encontrado.</td>
+                            <td colspan="5"><x-vazio icone="fa-boxes-stacked">Nenhum item encontrado.</x-vazio></td>
                         </tr>
                     @endforelse
                 </tbody>
