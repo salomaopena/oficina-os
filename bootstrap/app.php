@@ -26,7 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Link de orçamento adulterado ou vencido: explicar o que fazer, em vez de um "403" seco.
         $exceptions->render(function (InvalidSignatureException $erro, Request $request) {
-            if ($request->is('orcamento/*')) {
+            if ($request->is('orcamento/*', 'avaliacao/*')) {
                 return response()->view('orcamentos.link-invalido', status: 403);
             }
         });

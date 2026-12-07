@@ -92,6 +92,12 @@ class OrdemServico extends Model
         return $this->hasMany(Orcamento::class)->oldest('id');
     }
 
+    /** No máximo uma: o cliente avalia a ordem uma vez. */
+    public function avaliacao(): HasOne
+    {
+        return $this->hasOne(Avaliacao::class);
+    }
+
     public function orcamentoAtual(): HasOne
     {
         return $this->hasOne(Orcamento::class)->latestOfMany();

@@ -270,3 +270,43 @@
         transition: none;
     }
 }
+
+// Escolher a nota: cinco estrelas que acendem até a escolhida (e ao passar o mouse).
+// As caixas vêm na ordem 5..1 e o flex inverte: o "~" alcança as estrelas à ESQUERDA da escolhida.
+.estrelas-escolha {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: .25rem;
+
+    input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    label {
+        font-size: 2.25rem;
+        line-height: 1;
+        cursor: pointer;
+        color: var(--bs-border-color);
+        transition: color .12s ease;
+    }
+
+    input:checked ~ label,
+    label:hover,
+    label:hover ~ label {
+        color: var(--bs-warning);
+    }
+
+    input:focus-visible + label {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+        border-radius: .25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .estrelas-escolha label {
+        transition: none;
+    }
+}

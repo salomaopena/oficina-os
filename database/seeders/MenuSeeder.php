@@ -30,6 +30,7 @@ class MenuSeeder extends Seeder
             ['Cadastros', 'Mecânicos', 'fa-user-gear', 'mecanicos.index', 'mecanicos.*', $admin, 'mecanicos.gerir'],
             ['Administração', 'Contas a receber', 'fa-hand-holding-dollar', 'receber', 'receber', $admin, 'receber.ver'],
             ['Administração', 'Relatórios', 'fa-chart-column', 'relatorios.index', 'relatorios.*', $admin, 'relatorios.ver'],
+            ['Administração', 'Avaliações', 'fa-star', 'avaliacoes.index', 'avaliacoes.*', $admin, 'avaliacoes.ver'],
             ['Administração', 'Usuários', 'fa-users-gear', 'usuarios.index', 'usuarios.*', $admin],
             ['Administração', 'Lixeira', 'fa-trash-can', 'lixeira.index', 'lixeira.*', $admin, 'lixeira.gerir'],
             ['Ajuda', 'Sobre', 'fa-circle-info', 'sobre', 'sobre', $todos],

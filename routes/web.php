@@ -5,6 +5,8 @@ use App\Http\Controllers\AnotacaoController;
 use App\Http\Controllers\Auth\EsqueciSenhaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
+use App\Http\Controllers\AvaliacaoController;
+use App\Http\Controllers\AvaliacaoPublicaController;
 use App\Http\Controllers\BuscarClientesController;
 use App\Http\Controllers\BuscarUsuariosController;
 use App\Http\Controllers\ClienteController;
@@ -48,6 +50,15 @@ Route::middleware(['signed', 'throttle:30,1'])
     ->group(function () {
         Route::get('/', 'mostrar')->name('orcamentos.mostrar');
         Route::post('/', 'responder')->name('orcamentos.decidir');
+    });
+
+// Avaliação do atendimento: também SEM login, com o link assinado do aviso de conclusão.
+Route::middleware(['signed', 'throttle:30,1'])
+    ->controller(AvaliacaoPublicaController::class)
+    ->prefix('avaliacao/{ordem}')
+    ->group(function () {
+        Route::get('/', 'mostrar')->name('avaliacoes.mostrar');
+        Route::post('/', 'responder')->name('avaliacoes.responder');
     });
 
 // Só para quem NÃO entrou
@@ -109,6 +120,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/exportar', 'exportar')->name('exportar');
         });
+
+    Route::get('/avaliacoes', [AvaliacaoController::class, 'index'])->middleware('permissao:avaliacoes.ver')->name('avaliacoes.index');
 
     Route::get('/receber', ContasAReceberController::class)->middleware('permissao:receber.ver')->name('receber');
 

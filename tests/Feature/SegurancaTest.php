@@ -12,7 +12,7 @@ describe('autenticação: tudo exige login, menos o que é público', function (
     it('manda o visitante para o login em qualquer rota protegida', function () {
         // 'dashboard' é o endereço "/": o visitante vê a página pública, quem entrou vê o painel.
         // Os de orçamento também são públicos, mas por outro motivo: o link assinado é a credencial (OrcamentosTest).
-        $publicas = ['dashboard', 'login', 'login.store', 'password.request', 'password.email', 'password.reset', 'password.update', 'orcamentos.mostrar', 'orcamentos.decidir'];
+        $publicas = ['dashboard', 'login', 'login.store', 'password.request', 'password.email', 'password.reset', 'password.update', 'orcamentos.mostrar', 'orcamentos.decidir', 'avaliacoes.mostrar', 'avaliacoes.responder'];
         $esquecidas = [];
 
         foreach (Route::getRoutes() as $rota) {

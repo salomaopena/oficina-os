@@ -46,5 +46,8 @@ return [
         'revisao_meses' => (int) env('OFICINA_LEMBRETE_REVISAO_MESES', 6),
     ],
 
+    // Quantos dias o cliente tem para avaliar o atendimento pelo link.
+    'avaliacao_dias' => (int) env('OFICINA_AVALIACAO_DIAS', 30),
+
     'horario' => env('OFICINA_HORARIO', 'Segunda a sexta, das 8h às 18h · Sábado, das 8h às 12h'),
 ];

@@ -90,6 +90,10 @@
                 @include('ordens._orcamento')
             @endcan
 
+            @if (auth()->user()->pode(\App\Enums\Permissao::AvaliacoesVer))
+                @include('ordens._avaliacao')
+            @endif
+
             @include('ordens._fotos')
 
             @include('ordens._historico')

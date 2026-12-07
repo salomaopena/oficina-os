@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\OrdemServico;
 use App\Notifications\Canais\WhatsAppChannel;
+use App\Ordens\Avaliacoes;
 use App\Ordens\PdfDaOrdem;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -42,6 +43,7 @@ class OrdemConcluida extends Notification implements ShouldQueue
         $veiculo = $this->ordem->veiculo;
 
         return "Olá, {$notifiable->primeiro_nome}! O seu {$veiculo->descricao} (placa {$veiculo->placa}) está pronto para retirar. "
+            .'Conte como foi o atendimento (leva um minuto): '.app(Avaliacoes::class)->link($this->ordem).' '
             .config('oficina.nome').' · '.config('oficina.telefone');
     }
 
@@ -58,6 +60,7 @@ class OrdemConcluida extends Notification implements ShouldQueue
             ->line("A ordem de serviço nº {$this->ordem->id} foi concluída. O {$veiculo->descricao}, placa {$veiculo->placa}, já pode ser retirado.")
             ->line("Total: {$total}")
             ->action('Ver a ordem', route('ordens.show', $this->ordem))
+            ->line('Conte como foi o atendimento, leva um minuto: '.app(Avaliacoes::class)->link($this->ordem))
             ->line('Qualquer dúvida, ligue para '.config('oficina.telefone').'.')
             ->salutation(config('oficina.nome'))
             ->attachData($pdf, PdfDaOrdem::nomeDoArquivo($this->ordem), ['mime' => 'application/pdf']);
