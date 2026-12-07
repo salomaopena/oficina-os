@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Agenda\Agenda;
 use App\Enums\Permissao;
 use App\Enums\StatusOs;
+use App\Exceptions\RegraDaOficina;
 use App\Http\Requests\FiltroOrdensRequest;
 use App\Http\Requests\OrdemServicoRequest;
+use App\Models\Agendamento;
 use App\Models\Cliente;
 use App\Models\Mecanico;
 use App\Models\OrdemServico;
@@ -54,11 +57,16 @@ class OrdemServicoController extends Controller
     {
         Gate::authorize('create', OrdemServico::class);
 
+        // Vindo da agenda ("o cliente chegou"), tudo já vem do horário marcado.
+        $agendamento = Agendamento::ocupando()->with('veiculo')->find(Agendamento::numeroDoCodigo(old('agendamento', $request->query('agendamento'))));
+
         // Vindo da página de um veículo, cliente e carro já chegam escolhidos.
-        $veiculo = Veiculo::find(Veiculo::numeroDoCodigo($request->query('veiculo_id')));
+        $veiculo = $agendamento?->veiculo ?? Veiculo::find(Veiculo::numeroDoCodigo($request->query('veiculo_id')));
         $clienteId = (int) old('cliente_id', $veiculo?->cliente_id);
 
         return view('ordens.create', [
+            'agendamento' => $agendamento,
+            'relato' => $agendamento?->motivo,
             'clienteId' => $clienteId,
             'veiculoId' => $veiculo?->id,
             'cliente' => Cliente::with('user')->find($clienteId),
@@ -72,18 +80,30 @@ class OrdemServicoController extends Controller
         ]);
     }
 
-    public function store(OrdemServicoRequest $request): RedirectResponse
+    public function store(OrdemServicoRequest $request, Agenda $agenda): RedirectResponse
     {
         // O status NÃO vem do formulário: toda ordem nasce pendente.
         // Ordem e equipe gravam juntas, ou nenhuma grava.
-        $ordem = DB::transaction(function () use ($request) {
+        $ordem = DB::transaction(function () use ($request, $agenda) {
             $ordem = OrdemServico::create([
-                ...$request->safe()->except('apoio'),
+                ...$request->safe()->except('apoio', 'agendamento'),
                 'status' => StatusOs::Pendente,
             ]);
 
             $ordem->apoio()->sync($request->validated('apoio', []));
-            $ordem->registrarHistorico(null, StatusOs::Pendente, $request->user(), 'Ordem aberta');
+
+            // Veio de um horário marcado: o cliente "compareceu", e a visita fica ligada à ordem.
+            $agendamento = Agendamento::find(Agendamento::numeroDoCodigo($request->validated('agendamento')));
+
+            if ($request->filled('agendamento') && $agendamento === null) {
+                throw new RegraDaOficina('Esse horário marcado não existe mais.');
+            }
+
+            if ($agendamento) {
+                $agenda->darBaixaPelaOrdem($agendamento, $ordem->id, $ordem->cliente, $ordem->veiculo);
+            }
+
+            $ordem->registrarHistorico(null, StatusOs::Pendente, $request->user(), $agendamento ? 'Ordem aberta a partir do horário de '.$agendamento->inicio->format('d/m H:i') : 'Ordem aberta');
 
             return $ordem;
         });

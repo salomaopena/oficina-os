@@ -4,6 +4,14 @@
             <form method="POST" action="{{ route('ordens.store') }}" novalidate>
                 @csrf
 
+                @if ($agendamento)
+                    <input type="hidden" name="agendamento" value="{{ $agendamento->getRouteKey() }}">
+                    <div class="alert alert-info">
+                        <i class="fa-solid fa-calendar-check me-1"></i>
+                        Horário marcado para {{ $agendamento->inicio->format('d/m \à\s H:i') }}. Ao abrir a ordem, o cliente fica como presente.
+                    </div>
+                @endif
+
                 <div class="row">
                     <div class="col-md-6">
                         <x-busca-cliente :cliente="$cliente" />
@@ -24,7 +32,7 @@
 
                 <x-mecanicos-apoio :opcoes="$mecanicos" />
 
-                <x-texto nome="observacoes" rotulo="Relato do cliente (opcional)" />
+                <x-texto nome="observacoes" rotulo="Relato do cliente (opcional)" :valor="$relato ?? null" />
 
                 <button type="submit" class="btn btn-primary">
                     <i class="fa-solid fa-clipboard-check me-1"></i> Abrir ordem

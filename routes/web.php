@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AgendamentoController;
 use App\Http\Controllers\AnotacaoController;
 use App\Http\Controllers\Auth\EsqueciSenhaController;
 use App\Http\Controllers\Auth\LoginController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\QuadroController;
 use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\ServicoController;
 use App\Http\Controllers\StatusDaOrdemController;
+use App\Http\Controllers\StatusDoAgendamentoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VeiculoController;
 use App\Http\Controllers\VeiculosDoClienteController;
@@ -83,7 +85,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('veiculos', VeiculoController::class);
 
     // As listas de apoio dos formulários (clientes, modelos de uma marca): quem cadastra ou edita precisa delas.
-    Route::middleware('permissao:clientes.ver,veiculos.criar,veiculos.editar,ordens.criar,ordens.editar')->group(function () {
+    Route::middleware('permissao:clientes.ver,veiculos.criar,veiculos.editar,ordens.criar,ordens.editar,agenda.gerir')->group(function () {
         // Antes do resource, senão "buscar" seria lido como o código de um cliente.
         Route::get('/clientes/buscar', BuscarClientesController::class)->name('clientes.buscar');
         Route::get('/clientes/{cliente}/veiculos', VeiculosDoClienteController::class)->name('clientes.veiculos');
@@ -167,6 +169,14 @@ Route::middleware('auth')->group(function () {
         });
 
     Route::post('/ordens/{ordem}/orcamentos', OrcamentoController::class)->name('ordens.orcamentos.store');
+
+    // A agenda: ver o dia é de quem trabalha na oficina; marcar e dar baixa, de quem tem o privilégio.
+    Route::get('/agenda', [AgendamentoController::class, 'index'])->middleware('permissao:agenda.ver,agenda.gerir')->name('agenda.index');
+    Route::middleware('permissao:agenda.gerir')->prefix('agenda')->name('agenda.')->group(function () {
+        Route::get('/nova', [AgendamentoController::class, 'create'])->name('create');
+        Route::post('/', [AgendamentoController::class, 'store'])->name('store');
+        Route::patch('/{agendamento}/status', StatusDoAgendamentoController::class)->name('status');
+    });
 
     // A foto tem o mesmo dono que a ordem: o controller confere (e a Policy decide quem vê).
     Route::controller(FotoOsController::class)

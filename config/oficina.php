@@ -31,5 +31,15 @@ return [
         'token' => env('OFICINA_WHATSAPP_TOKEN', ''),
     ],
 
+    // A agenda: quando se marca, de quanto em quanto tempo e quantos carros cabem ao mesmo tempo.
+    'agenda' => [
+        'vagas' => (int) env('OFICINA_AGENDA_VAGAS', 3),
+        'abre' => env('OFICINA_AGENDA_ABRE', '08:00'),
+        'fecha' => env('OFICINA_AGENDA_FECHA', '18:00'),
+        'sabado_fecha' => env('OFICINA_AGENDA_SABADO_FECHA', '12:00'),
+        'duracao' => (int) env('OFICINA_AGENDA_DURACAO', 60),
+        'passo' => (int) env('OFICINA_AGENDA_PASSO', 30),
+    ],
+
     'horario' => env('OFICINA_HORARIO', 'Segunda a sexta, das 8h às 18h · Sábado, das 8h às 12h'),
 ];

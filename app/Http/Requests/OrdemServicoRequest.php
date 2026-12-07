@@ -46,6 +46,8 @@ class OrdemServicoRequest extends FormRequest
                     ->whereNull('deleted_at'),
             ],
             'data_entrada' => ['required', 'date', 'before_or_equal:today'],
+            // O horário marcado de onde a ordem nasceu (código cifrado). Não é coluna da ordem.
+            'agendamento' => ['nullable', 'string', 'max:64'],
             ...$regras,
         ];
     }

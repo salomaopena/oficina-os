@@ -19,6 +19,7 @@ class MenuSeeder extends Seeder
         $itens = [
             ['Oficina', 'Dashboard', 'fa-gauge-high', 'dashboard', 'dashboard', $todos],
             ['Oficina', 'Quadro', 'fa-table-columns', 'quadro', 'quadro', [...$equipe, CodigoPerfil::Mecanico]],
+            ['Oficina', 'Agenda', 'fa-calendar-days', 'agenda.index', 'agenda.*', [...$equipe, CodigoPerfil::Mecanico], 'agenda.ver'],
             ['Oficina', 'Ordens de serviço', 'fa-clipboard-list', 'ordens.index', 'ordens.*', $todos],
             ['Cadastros', 'Clientes', 'fa-address-book', 'clientes.index', 'clientes.*', $equipe, 'clientes.ver'],
             ['Cadastros', 'Veículos', 'fa-car', 'veiculos.index', 'veiculos.*', [...$equipe, CodigoPerfil::Cliente], 'veiculos.ver'],

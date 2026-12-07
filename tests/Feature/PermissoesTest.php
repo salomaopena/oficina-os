@@ -35,11 +35,11 @@ describe('o que cada perfil traz de fábrica', function () {
             ->and($atendente->pode(Permissao::ServicosGerir))->toBeFalse();
     });
 
-    it('o mecânico só fotografa e o cliente só vê veículos', function () {
+    it('o mecânico fotografa e olha a agenda; o cliente só vê veículos', function () {
         $mecanico = usuarioCom(CodigoPerfil::Mecanico);
         $cliente = usuarioCom(CodigoPerfil::Cliente);
 
-        expect($mecanico->permissoes()->all())->toBe([Permissao::FotosEnviar->value])
+        expect($mecanico->permissoes()->all())->toEqualCanonicalizing([Permissao::FotosEnviar->value, Permissao::AgendaVer->value])
             ->and($cliente->permissoes()->all())->toBe([Permissao::VeiculosVer->value]);
     });
 });
@@ -301,7 +301,7 @@ it('toda rota de cadastro exige algum privilégio, não só um perfil', function
         $this->get($endereco)->assertForbidden();
     }
 
-    expect($mecanico->permissoes()->all())->toBe([Permissao::FotosEnviar->value]);
+    expect($mecanico->permissoes()->all())->toEqualCanonicalizing([Permissao::FotosEnviar->value, Permissao::AgendaVer->value]);
 });
 
 describe('o painel segue o privilégio de cada cartão', function () {
