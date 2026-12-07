@@ -67,6 +67,21 @@
                     </button>
                 </div>
             </div>
+
+            <div class="card mt-3">
+                <div class="card-header">Seus dados</div>
+                <div class="card-body">
+                    <p class="text-body-secondary">
+                        Você pode baixar uma cópia de tudo o que a oficina guarda sobre você: cadastro, veículos, ordens de serviço, pagamentos e horários.
+                    </p>
+                    <a href="{{ route('perfil.dados') }}" class="btn btn-outline-primary">
+                        <i class="fa-solid fa-download me-1"></i> Baixar meus dados
+                    </a>
+                    <p class="form-text mt-3 mb-0">
+                        Para pedir que seus dados sejam apagados, fale com a oficina: {{ config('oficina.telefone') }}.
+                    </p>
+                </div>
+            </div>
         </div>
     </div>
 

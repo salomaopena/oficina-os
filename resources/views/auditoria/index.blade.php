@@ -40,8 +40,8 @@
                                 <span @class([
                                     'badge rounded-pill border',
                                     'bg-success-subtle text-success-emphasis border-success-subtle' => $linha->evento === 'criado',
-                                    'bg-primary-subtle text-primary-emphasis border-primary-subtle' => in_array($linha->evento, ['alterado', 'restaurado']),
-                                    'bg-danger-subtle text-danger-emphasis border-danger-subtle' => in_array($linha->evento, ['excluido', 'apagado']),
+                                    'bg-primary-subtle text-primary-emphasis border-primary-subtle' => in_array($linha->evento, ['alterado', 'restaurado', 'exportado']),
+                                    'bg-danger-subtle text-danger-emphasis border-danger-subtle' => in_array($linha->evento, ['excluido', 'apagado', 'anonimizado']),
                                 ])>{{ $linha->eventoRotulo() }}</span>
                             </td>
                             <td class="text-nowrap">

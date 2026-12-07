@@ -63,6 +63,7 @@ class User extends Authenticatable
             'ativo' => 'boolean',
             'aviso_whatsapp_em' => 'datetime',
             'lembretes_revisao_em' => 'datetime',
+            'anonimizado_em' => 'datetime',
         ];
     }
 

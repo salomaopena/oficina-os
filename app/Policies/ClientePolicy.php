@@ -26,7 +26,8 @@ class ClientePolicy
 
     public function update(User $user, Cliente $cliente): bool
     {
-        return $user->pode(Permissao::ClientesEditar) && $this->podeMexerNaConta($user, $cliente);
+        // Depois de anonimizado, o cadastro não se reescreve: digitar de volta os dados desfaria o pedido da pessoa.
+        return $user->pode(Permissao::ClientesEditar) && $cliente->user->anonimizado_em === null && $this->podeMexerNaConta($user, $cliente);
     }
 
     public function delete(User $user, Cliente $cliente): bool

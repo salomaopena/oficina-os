@@ -31,6 +31,8 @@ class Auditoria extends Model
         'excluido' => 'Excluído',
         'restaurado' => 'Restaurado',
         'apagado' => 'Apagado de vez',
+        'exportado' => 'Dados exportados',
+        'anonimizado' => 'Dados anonimizados',
     ];
 
     protected static function booted(): void

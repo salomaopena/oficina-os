@@ -14,6 +14,8 @@ use Illuminate\View\View;
 
 class UsuarioController extends Controller
 {
+    private const CONTA_ANONIMIZADA = 'Esta conta foi anonimizada e não se edita mais.';
+
     public function index(Request $request): View
     {
         $usuarios = User::with('perfis')
@@ -47,13 +49,22 @@ class UsuarioController extends Controller
         return redirect()->route('usuarios.index')->with('sucesso', 'Usuário cadastrado.');
     }
 
-    public function edit(User $usuario): View
+    public function edit(User $usuario): View|RedirectResponse
     {
+        if ($usuario->anonimizado_em) {
+            return redirect()->route('usuarios.index')->with('erro', self::CONTA_ANONIMIZADA);
+        }
+
         return view('usuarios.edit', $this->dadosDoFormulario($usuario));
     }
 
     public function update(UsuarioRequest $request, User $usuario): RedirectResponse
     {
+        // Senão bastaria trocar o e-mail e a senha por aqui para trazer a conta de volta, desfazendo o pedido da pessoa.
+        if ($usuario->anonimizado_em) {
+            return redirect()->route('usuarios.index')->with('erro', self::CONTA_ANONIMIZADA);
+        }
+
         $dados = $request->safe()->except('perfis');
         $trocouSenha = filled($dados['password'] ?? null);
 

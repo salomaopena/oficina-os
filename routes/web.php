@@ -11,6 +11,7 @@ use App\Http\Controllers\AvaliacaoPublicaController;
 use App\Http\Controllers\BuscarClientesController;
 use App\Http\Controllers\BuscarUsuariosController;
 use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\ClienteDadosController;
 use App\Http\Controllers\ContasAReceberController;
 use App\Http\Controllers\EspecialidadeController;
 use App\Http\Controllers\EstoqueController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\LixeiraController;
 use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\MecanicoController;
 use App\Http\Controllers\MeuPerfilController;
+use App\Http\Controllers\MeusDadosController;
 use App\Http\Controllers\ModeloController;
 use App\Http\Controllers\ModelosDaMarcaController;
 use App\Http\Controllers\OrcamentoController;
@@ -91,6 +93,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'edit')->name('edit');
         Route::put('/', 'update')->name('update');
         Route::put('/senha', 'senha')->name('senha');
+    });
+
+    Route::get('/meu-perfil/dados', [MeusDadosController::class, 'exportar'])->middleware('throttle:6,1')->name('perfil.dados');
+
+    Route::middleware('permissao:dados.gerir')->controller(ClienteDadosController::class)->prefix('clientes/{cliente}')->name('clientes.')->group(function () {
+        Route::get('/dados', 'exportar')->middleware('throttle:6,1')->name('dados');
+        Route::post('/anonimizar', 'anonimizar')->name('anonimizar');
     });
 
     // Quem vê e quem altera veículos é decidido pela VeiculoPolicy.
