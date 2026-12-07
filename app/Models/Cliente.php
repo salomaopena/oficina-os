@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\TemCodigoNaUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -15,7 +16,18 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['user_id', 'documento'])]
 class Cliente extends Model
 {
-    use HasFactory, SoftDeletes, TemCodigoNaUrl;
+    use Auditavel, HasFactory, SoftDeletes, TemCodigoNaUrl;
+
+    public function entidadeDaTrilha(): string
+    {
+        return 'cliente';
+    }
+
+    /** Dado pessoal: a trilha registra QUE mudou, não o valor. */
+    public function auditaValores(): bool
+    {
+        return false;
+    }
 
     /** Procura pelo documento, ou pelo nome/e-mail do usuário ligado ao cliente. */
     #[Scope]

@@ -43,6 +43,7 @@ enum Permissao: string
     case ReceberVer = 'receber.ver';
     case LixeiraGerir = 'lixeira.gerir';
     case AvaliacoesVer = 'avaliacoes.ver';
+    case AuditoriaVer = 'auditoria.ver';
 
     public function nome(): string
     {
@@ -73,6 +74,7 @@ enum Permissao: string
             self::ReceberVer => 'Ver contas a receber',
             self::LixeiraGerir => 'Restaurar itens da lixeira',
             self::AvaliacoesVer => 'Ver as avaliações dos clientes',
+            self::AuditoriaVer => 'Ver a trilha de auditoria',
         };
     }
 
@@ -86,7 +88,7 @@ enum Permissao: string
             self::FotosEnviar, self::FotosExcluir, self::OrcamentosEnviar => 'Ordens e atendimento',
             self::AgendaVer, self::AgendaGerir => 'Agenda',
             self::ServicosGerir, self::EstoqueGerir, self::MecanicosGerir => 'Catálogo e equipe',
-            self::RelatoriosVer, self::ReceberVer, self::LixeiraGerir, self::AvaliacoesVer => 'Administração',
+            self::RelatoriosVer, self::ReceberVer, self::LixeiraGerir, self::AvaliacoesVer, self::AuditoriaVer => 'Administração',
         };
     }
 

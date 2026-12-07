@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AgendamentoController;
 use App\Http\Controllers\AnotacaoController;
+use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\Auth\EsqueciSenhaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
@@ -143,6 +144,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('especialidades', EspecialidadeController::class)->only(['index', 'store', 'destroy']);
         Route::resource('habilidades', HabilidadeController::class)->only(['index', 'store', 'destroy']);
     });
+
+    Route::get('/auditoria', [AuditoriaController::class, 'index'])->middleware('permissao:auditoria.ver')->name('auditoria.index');
 
     Route::middleware('permissao:lixeira.gerir')
         ->controller(LixeiraController::class)->prefix('lixeira')->name('lixeira.')->group(function () {

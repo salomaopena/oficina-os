@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\CodigoPerfil;
 use App\Enums\Permissao;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\TemCodigoNaUrl;
 use App\Support\Telefone;
 use Database\Factories\UserFactory;
@@ -29,7 +30,24 @@ use Illuminate\Support\Str;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes, TemCodigoNaUrl;
+    use Auditavel, HasFactory, Notifiable, SoftDeletes, TemCodigoNaUrl;
+
+    public function entidadeDaTrilha(): string
+    {
+        return 'usuario';
+    }
+
+    /** Dado pessoal: a trilha registra QUE mudou, não o valor. */
+    public function auditaValores(): bool
+    {
+        return false;
+    }
+
+    public function camposForaDaTrilha(): array
+    {
+        // Muda a cada entrada no sistema: encheria a trilha de linhas sem história.
+        return ['ultimo_acesso_em'];
+    }
 
     /**
      * Get the attributes that should be cast.

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CodigoPerfil;
+use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\TemCodigoNaUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -17,7 +18,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['cliente_id', 'modelo_id', 'placa', 'ano', 'km_atual', 'foto', 'ativo'])]
 class Veiculo extends Model
 {
-    use HasFactory, SoftDeletes, TemCodigoNaUrl;
+    use Auditavel, HasFactory, SoftDeletes, TemCodigoNaUrl;
+
+    public function entidadeDaTrilha(): string
+    {
+        return 'veiculo';
+    }
 
     protected function casts(): array
     {

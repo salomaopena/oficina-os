@@ -32,6 +32,7 @@ class MenuSeeder extends Seeder
             ['Administração', 'Relatórios', 'fa-chart-column', 'relatorios.index', 'relatorios.*', $admin, 'relatorios.ver'],
             ['Administração', 'Avaliações', 'fa-star', 'avaliacoes.index', 'avaliacoes.*', $admin, 'avaliacoes.ver'],
             ['Administração', 'Usuários', 'fa-users-gear', 'usuarios.index', 'usuarios.*', $admin],
+            ['Administração', 'Auditoria', 'fa-shield-halved', 'auditoria.index', 'auditoria.*', $admin, 'auditoria.ver'],
             ['Administração', 'Lixeira', 'fa-trash-can', 'lixeira.index', 'lixeira.*', $admin, 'lixeira.gerir'],
             ['Ajuda', 'Sobre', 'fa-circle-info', 'sobre', 'sobre', $todos],
         ];

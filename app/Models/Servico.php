@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\TipoMovimentacao;
 use App\Enums\TipoServico;
+use App\Models\Concerns\Auditavel;
 use App\Models\Concerns\TemCodigoNaUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -17,7 +18,18 @@ use Illuminate\Support\Number;
 #[Fillable(['nome', 'descricao', 'tipo', 'preco', 'estoque', 'ativo'])]
 class Servico extends Model
 {
-    use HasFactory, SoftDeletes, TemCodigoNaUrl;
+    use Auditavel, HasFactory, SoftDeletes, TemCodigoNaUrl;
+
+    public function entidadeDaTrilha(): string
+    {
+        return 'servico';
+    }
+
+    public function camposForaDaTrilha(): array
+    {
+        // O estoque tem o livro-razão (aula 67); aqui só o que o cadastro muda.
+        return ['estoque'];
+    }
 
     /** Peça cadastrada com estoque já nasce com a primeira linha do livro. */
     protected static function booted(): void
