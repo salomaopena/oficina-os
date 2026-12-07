@@ -21,7 +21,7 @@ class Veiculo extends Model
 
     protected function casts(): array
     {
-        return ['ativo' => 'boolean'];
+        return ['ativo' => 'boolean', 'lembrete_revisao_em' => 'datetime'];
     }
 
     /** "Fiat Uno": marca e modelo juntos. */
@@ -73,5 +73,10 @@ class Veiculo extends Model
     public function ordens(): HasMany
     {
         return $this->hasMany(OrdemServico::class);
+    }
+
+    public function agendamentos(): HasMany
+    {
+        return $this->hasMany(Agendamento::class);
     }
 }

@@ -33,6 +33,20 @@
                                 @endif
                             </div>
                         </div>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="lembretes_revisao" name="lembretes_revisao" value="1"
+                                   @checked(old('lembretes_revisao', $usuario->lembretes_revisao_em !== null))>
+                            <label class="form-check-label" for="lembretes_revisao">
+                                Quero receber lembretes de revisão do meu veículo
+                            </label>
+                            <div class="form-text">
+                                Avisamos por e-mail (e pelo WhatsApp, se você o aceitou acima) quando o carro passar muito tempo sem visita. Pode desligar quando quiser.
+                                @if ($usuario->lembretes_revisao_em)
+                                    Aceito em {{ $usuario->lembretes_revisao_em->format('d/m/Y') }}.
+                                @endif
+                            </div>
+                        </div>
+
                         <x-campo nome="avatar" rotulo="Foto (até 1 MB)" tipo="file" accept="image/jpeg,image/png,image/webp" />
 
                         <button type="submit" class="btn btn-primary">

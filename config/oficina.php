@@ -41,5 +41,10 @@ return [
         'passo' => (int) env('OFICINA_AGENDA_PASSO', 30),
     ],
 
+    // Lembretes automáticos: de quantos em quantos meses se lembra o cliente de uma revisão.
+    'lembretes' => [
+        'revisao_meses' => (int) env('OFICINA_LEMBRETE_REVISAO_MESES', 6),
+    ],
+
     'horario' => env('OFICINA_HORARIO', 'Segunda a sexta, das 8h às 18h · Sábado, das 8h às 12h'),
 ];

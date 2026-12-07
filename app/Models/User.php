@@ -44,6 +44,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'ativo' => 'boolean',
             'aviso_whatsapp_em' => 'datetime',
+            'lembretes_revisao_em' => 'datetime',
         ];
     }
 

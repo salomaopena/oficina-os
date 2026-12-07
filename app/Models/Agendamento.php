@@ -21,6 +21,7 @@ class Agendamento extends Model
         return [
             'inicio' => 'datetime',
             'fim' => 'datetime',
+            'lembrete_enviado_em' => 'datetime',
             'status' => StatusDoAgendamento::class,
         ];
     }

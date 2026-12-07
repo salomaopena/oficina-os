@@ -27,6 +27,7 @@ class MeuPerfilController extends Controller
             'telefone' => ['nullable', 'string', 'max:20'],
             'endereco' => ['nullable', 'string', 'max:255'],
             'aviso_whatsapp' => ['nullable', 'boolean'],
+            'lembretes_revisao' => ['nullable', 'boolean'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
         ], attributes: ['name' => 'nome', 'endereco' => 'endereço', 'avatar' => 'foto']);
 
@@ -37,7 +38,7 @@ class MeuPerfilController extends Controller
             return back()->withInput()->withErrors(['telefone' => 'Para receber avisos no WhatsApp, informe um celular com DDD.']);
         }
 
-        unset($dados['avatar'], $dados['aviso_whatsapp']);
+        unset($dados['avatar'], $dados['aviso_whatsapp'], $dados['lembretes_revisao']);
         $antigo = null;
 
         if ($request->hasFile('avatar')) {
@@ -49,7 +50,11 @@ class MeuPerfilController extends Controller
 
         // O consentimento não é "fillable": só esta tela o grava, e só para quem marcou a caixa.
         // Já tinha aceitado e continua aceitando? Mantém a data original (a prova de quando foi).
-        $usuario->forceFill(['aviso_whatsapp_em' => $quer ? ($usuario->aviso_whatsapp_em ?? now()) : null])->save();
+        // O mesmo vale para os lembretes de revisão, que são um consentimento separado (e não dependem do telefone).
+        $usuario->forceFill([
+            'aviso_whatsapp_em' => $quer ? ($usuario->aviso_whatsapp_em ?? now()) : null,
+            'lembretes_revisao_em' => $request->boolean('lembretes_revisao') ? ($usuario->lembretes_revisao_em ?? now()) : null,
+        ])->save();
 
         if ($antigo) {
             Storage::disk('public')->delete($antigo);
