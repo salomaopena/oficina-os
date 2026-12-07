@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Os direitos da pessoa sobre os próprios dados (LGPD, art. 18): receber uma cópia e pedir que sejam apagados.
@@ -167,6 +168,14 @@ class DadosDoTitular
 
         if ($caminhoDoAvatar) {
             Storage::disk('public')->delete($caminhoDoAvatar);
+        }
+
+        // Só depois de confirmada: o livro não pode registrar um esquecimento que a transação desfez.
+        // Se o disco falhar aqui a pessoa JÁ foi anonimizada, então avisamos o log e seguimos.
+        try {
+            app(LivroDeEsquecidos::class)->anotar($cliente->id);
+        } catch (Throwable $e) {
+            report($e);
         }
     }
 }

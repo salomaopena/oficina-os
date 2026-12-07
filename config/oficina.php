@@ -49,5 +49,13 @@ return [
     // Quantos dias o cliente tem para avaliar o atendimento pelo link.
     'avaliacao_dias' => (int) env('OFICINA_AVALIACAO_DIAS', 30),
 
+    // Onde fica o livro de quem foi esquecido (aula 79/80). Fora do banco, para sobreviver a uma restauração.
+    'livro_de_esquecidos' => env('OFICINA_LIVRO_DE_ESQUECIDOS', storage_path('esquecidos/livro.jsonl')),
+
+    // Backup: onde a cópia é restaurada só para conferir. NUNCA o banco do sistema.
+    'backup' => [
+        'banco_de_conferencia' => env('OFICINA_BACKUP_BANCO_DE_CONFERENCIA', 'oficina_conferencia'),
+    ],
+
     'horario' => env('OFICINA_HORARIO', 'Segunda a sexta, das 8h às 18h · Sábado, das 8h às 12h'),
 ];

@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Backup\Aviso;
+use App\Backup\Manifesto;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -30,6 +32,11 @@ class Backup extends Command
         $banco = config("database.connections.{$conexao}");
 
         // A senha vai por variável de ambiente: num argumento, apareceria na lista de processos.
+        // A estrutura de todas as tabelas vai; os DADOS de sessões, filas e tokens não (--ignore-table-data é do MariaDB).
+        $semDados = array_map(fn (string $tabela) => "--ignore-table-data={$banco['database']}.{$tabela}", Manifesto::SEM_DADOS);
+
+        $antes = Manifesto::contar();
+
         $resultado = Process::env(['MYSQL_PWD' => (string) $banco['password']])->run([
             'mysqldump',
             '--host='.$banco['host'],
@@ -37,18 +44,24 @@ class Backup extends Command
             '--user='.$banco['username'],
             '--single-transaction',
             '--routines',
+            ...$semDados,
             '--result-file='.$sql,
             $banco['database'],
         ]);
 
         if ($resultado->failed() || ! is_file($sql)) {
             File::delete($sql);
-            $this->components->error('O mysqldump falhou: '.trim($resultado->errorOutput()));
+            $motivo = 'O mysqldump falhou: '.trim($resultado->errorOutput());
+            $this->components->error($motivo);
+            Aviso::falha('copiar o banco', $motivo);
 
             return self::FAILURE;
         }
 
+        $depois = Manifesto::contar();
+
         $this->comprimir($sql);
+        Manifesto::gravar($sql.'.gz', $antes, $depois);
         $this->components->info('Cópia criada: '.basename($sql).'.gz');
 
         $this->components->info($this->apagarAntigas($pasta, (int) $this->option('dias')).' cópia(s) antiga(s) apagada(s).');
@@ -78,7 +91,7 @@ class Backup extends Command
 
         foreach (File::glob($pasta.'/oficina-*.sql.gz') as $arquivo) {
             if (filemtime($arquivo) < $limite) {
-                File::delete($arquivo);
+                File::delete([$arquivo, Manifesto::caminho($arquivo)]);
                 $apagadas++;
             }
         }

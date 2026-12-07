@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Backup\BancoDeConferencia;
+use App\Backup\BancoDeConferenciaMariaDb;
 use App\Enums\Permissao;
 use App\Models\Menu;
 use App\Models\User;
@@ -22,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Onde a cópia é restaurada na conferência (nos testes, trocado por um de brincadeira).
+        $this->app->bind(BancoDeConferencia::class, BancoDeConferenciaMariaDb::class);
+
         // Quem leva a mensagem ao WhatsApp é escolhido no .env (log ou http).
         $this->app->bind(Enviador::class, fn () => match (config('oficina.whatsapp.driver')) {
             'http' => new HttpEnviador((string) config('oficina.whatsapp.url'), (string) config('oficina.whatsapp.token')),
