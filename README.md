@@ -56,6 +56,8 @@ A lista de perguntas para revisar qualquer mudança está em [docs/revisao-de-co
 | `php artisan oficina:criar-admin` | Cria o primeiro administrador, perguntando a senha |
 | `php artisan oficina:verificar` | Confere a configuração de produção |
 | `php artisan oficina:backup` | Copia o banco comprimido e apaga as cópias antigas |
+| `php artisan oficina:backup-conferir` | Restaura a cópia mais recente num banco descartável e confere (agendado aos domingos, 03:30) |
+| `php artisan oficina:reaplicar-esquecidos` | Depois de restaurar uma cópia antiga: anonimiza de novo quem já tinha pedido para ser esquecido |
 | `php artisan oficina:reiniciar-demo` | **Apaga tudo** e recria os dados de demonstração (só com `OFICINA_DEMO=true`) |
 
 ## Documentação
